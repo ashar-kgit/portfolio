@@ -9,6 +9,12 @@ for (const p of pages) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true });
 
+    // The full-page tolerance (0.5% of a very tall page) can swallow small but important
+    // changes such as the logo. The header is shared by every page, so diff it once, on its own.
+    if (p.name === 'home') {
+      await expect(page.locator('.site-header')).toHaveScreenshot('header.png');
+    }
+
     // Only reached when the diff passed. Read by scripts/record-audit.mjs.
     mkdirSync('test-results/visual', { recursive: true });
     writeFileSync(

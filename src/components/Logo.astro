@@ -1,28 +1,30 @@
 ---
-// <AK/> mark: a self-closing JSX tag. Drawn as strokes (no font needed), so it renders
-// identically everywhere and scales from favicon to hero. Brackets in the highlighter accent.
+// <AK/> mark: a self-closing JSX tag in ink, with the site's highlighter swipe behind "AK".
+// Drawn as strokes (no font needed), transparent background, sits directly on the paper.
 interface Props { class?: string }
 const { class: className } = Astro.props;
 ---
 <svg class:list={['logo', className]} viewBox="0 0 100 44" aria-hidden="true" focusable="false">
+  <polygon class="logo__hl" points="16.5,13.5 66,11 64.5,37 15,38.5" />
   <g fill="none" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter">
-    <path class="logo__lt" d="M14 10 L4 22 L14 34" />
+    <path class="logo__lt" d="M10 10 L1 22 L10 34" />
     <g class="logo__ak">
       <path d="M20 34 V17 L26.5 10 H31.5 L38 17 V34" />
       <path d="M20 25 H38" />
       <path d="M46 10 V34" />
       <path d="M60.5 10 L48.8 22 L60.5 34" />
     </g>
-    <path class="logo__sl" d="M70 34 L78 10" />
-    <path class="logo__gt" d="M86 10 L96 22 L86 34" />
+    <path class="logo__sl" d="M71 34 L79 10" />
+    <path class="logo__gt" d="M88 10 L97 22 L88 34" />
   </g>
 </svg>
 
 <style>
   .logo { display: block; height: 100%; width: auto; overflow: visible; }
-  .logo__ak { stroke: var(--logo-fg, var(--paper)); }
-  .logo__lt, .logo__sl, .logo__gt { stroke: var(--logo-accent, var(--mark)); transition: transform 0.35s var(--ease); }
+  .logo__hl { fill: var(--logo-accent, var(--mark)); transform-origin: left center; transition: transform 0.35s var(--ease); }
+  .logo__ak, .logo__lt, .logo__sl, .logo__gt { stroke: var(--logo-fg, var(--ink)); }
+  .logo__lt, .logo__gt { transition: transform 0.35s var(--ease); }
   :global(a:hover) > .logo .logo__lt, :global(a:focus-visible) > .logo .logo__lt { transform: translateX(-3px); }
   :global(a:hover) > .logo .logo__gt, :global(a:focus-visible) > .logo .logo__gt { transform: translateX(3px); }
-  @media (prefers-reduced-motion: reduce) { .logo__lt, .logo__gt { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .logo__lt, .logo__gt, .logo__hl { transition: none; } }
 </style>
