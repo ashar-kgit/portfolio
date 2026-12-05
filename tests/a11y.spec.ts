@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { FIXED_NOW, pages } from './pages';
+import { FIXED_NOW, pages, WAIT_UNTIL } from './pages';
 
 // WCAG 2.0/2.1/2.2 A + AA. color-contrast enforces 4.5:1 for body text.
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -9,7 +9,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 for (const p of pages) {
   test(`a11y: ${p.name}`, async ({ page }, info) => {
     await page.clock.setFixedTime(FIXED_NOW);
-    await page.goto(p.path, { waitUntil: 'networkidle' });
+    await page.goto(p.path, { waitUntil: WAIT_UNTIL });
     await page.evaluate(() => document.fonts.ready);
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
 

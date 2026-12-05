@@ -8,8 +8,9 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // Against a live URL: fewer parallel requests and one retry, since the network is in the loop.
+  retries: process.env.CI || REMOTE ? 1 : 0,
+  workers: process.env.CI || REMOTE ? 2 : undefined,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }], ['json', { outputFile: 'test-results/results.json' }]] : [['list'], ['json', { outputFile: 'test-results/results.json' }]],
   // Baselines are per-platform ({platform} suffix): win32 for local runs, linux for CI.
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}-{platform}{ext}',

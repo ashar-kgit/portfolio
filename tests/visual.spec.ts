@@ -1,11 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { FIXED_NOW, pages } from './pages';
+import { FIXED_NOW, pages, WAIT_UNTIL } from './pages';
 
 for (const p of pages) {
   test(`visual: ${p.name}`, async ({ page }, info) => {
     await page.clock.setFixedTime(FIXED_NOW);
-    await page.goto(p.path, { waitUntil: 'networkidle' });
+    await page.goto(p.path, { waitUntil: WAIT_UNTIL });
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true });
 
