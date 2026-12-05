@@ -1,0 +1,100 @@
+---
+const phases = [
+  { n: 'A', title: 'Crawl and plan', body: 'Map every URL, template and content type before writing code. The plan is reviewed before the agent builds anything.' },
+  { n: 'B', title: 'Like-for-like parity build', body: 'Rebuild what exists first, so any difference from the original is a bug, not a design decision.' },
+  { n: 'C', title: 'Targeted improvements', body: 'Only once parity is signed off: performance, accessibility, content model and conversion work.' },
+];
+const gates = [
+  { tool: 'Playwright', what: 'Visual diffs at mobile, tablet and desktop widths' },
+  { tool: 'axe-core', what: 'Accessibility checks to a 4.5:1 contrast standard' },
+  { tool: 'Lighthouse', what: 'Core Web Vitals and performance budgets' },
+  { tool: 'SEO parity', what: 'URLs, trailing slashes, headings, redirect map, robots.txt' },
+];
+---
+<section id="method" class="method section" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">02 / Method</p>
+      <h2 id="method-title" class="display">Plan first. <span class="hl">Gate everything.</span></h2>
+      <p class="aside">I build with Claude Code in phases with hard review stops. The agent does the typing; the gates decide when it's done.</p>
+    </div>
+
+    <ol role="list" class="phases">
+      {phases.map((p, i) => (
+        <li class="phase">
+          <span class="phase__n" aria-hidden="true">{p.n}</span>
+          <h3 class="phase__title">{p.title}</h3>
+          <p>{p.body}</p>
+          {i < phases.length - 1 && <p class="phase__stop label label--ink"><span aria-hidden="true">■</span> Review stop</p>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="gates">
+      <h3 class="label label--ink">Verification gates, on every build</h3>
+      <ul role="list" class="gates__list">
+        {gates.map((g) => (
+          <li><strong>{g.tool}</strong><span>{g.what}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .phases {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    counter-reset: phase;
+  }
+  .phase {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: 1.75rem 0 2rem;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .phase__n {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: 1.5rem;
+  }
+  .phase__title { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: 1.75rem; line-height: 1; }
+  .phase p { color: var(--ink-soft); max-width: 26rem; }
+  .phase .phase__stop { color: var(--ink); display: inline-flex; gap: 0.5rem; align-items: center; background: var(--mark); width: fit-content; padding: 0.35rem 0.6rem; }
+
+  @media (min-width: 56rem) {
+    .phases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .phase { padding: 0 2rem 0 0; border-bottom: 0; }
+    .phase + .phase { padding-left: 2rem; border-left: 1px dashed var(--line-strong); }
+  }
+
+  .gates { margin-top: clamp(2.5rem, 5vw, 4rem); border: 2px solid var(--ink); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); }
+  .gates__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; margin: 1.25rem 0 0; }
+  .gates__list li { display: grid; gap: 0.2rem; padding-left: 1.75rem; position: relative; }
+  .gates__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.35em;
+    width: 1rem;
+    height: 0.55rem;
+    border-left: 3px solid var(--ok);
+    border-bottom: 3px solid var(--ok);
+    transform: rotate(-45deg);
+  }
+  .gates__list strong { font-family: var(--font-mono); font-size: 0.82rem; }
+  .gates__list span { color: var(--ink-soft); font-size: 1rem; }
+  @media (min-width: 48rem) { .gates__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .gates__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

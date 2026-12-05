@@ -1,0 +1,26 @@
+{
+  "recorded": "2026-12-05T08:11:40.472Z",
+  "lighthouse": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1,
+    "pages": 3,
+    "formFactor": "mobile",
+    "version": "13.6.0"
+  },
+  "axe": {
+    "pages": 6,
+    "checks": 18,
+    "violations": 0
+  },
+  "visual": {
+    "widths": [
+      375,
+      768,
+      1280
+    ],
+    "snapshots": 18,
+    "passed": true
+  }
+}

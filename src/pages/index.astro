@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Overlap from '../components/Overlap.astro';
+import WorkList from '../components/WorkList.astro';
+import Method from '../components/Method.astro';
+import AuditPanel from '../components/AuditPanel.astro';
+import Contact from '../components/Contact.astro';
+import { getContent } from '../lib/content';
+
+const { settings, cases, experience, skills } = await getContent();
+const orgName = (e: (typeof experience)[number]) =>
+  settings.showGroundAI && e.orgConfirmedName ? e.orgConfirmedName : e.org;
+---
+<Base
+  title={`${settings.name} · Front-End Developer (Astro, React, Next.js, Sanity)`}
+  description={`${settings.name}: front-end developer building and migrating production sites in Astro, React and Next.js with Sanity CMS, using plan-first agentic workflows. Based in India, working UK, UAE, EU and AU hours.`}
+  path="/"
+>
+  <Hero settings={settings} />
+  <Overlap />
+  <WorkList cases={cases} />
+  <Method />
+  <AuditPanel />
+
+  <section id="experience" class="section" aria-labelledby="experience-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">03 / Experience</p>
+        <h2 id="experience-title" class="display">Ledger</h2>
+        <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web. Full history in the CV.</p>
+      </div>
+
+      <ol role="list" class="ledger">
+        {experience.map((e) => (
+          <li class="ledger__row">
+            <p class="label ledger__period">{e.period}</p>
+            <div class="ledger__main">
+              <h3 class="ledger__role">{e.role}</h3>
+              <p class="ledger__org">{orgName(e)} <span aria-hidden="true">·</span> {e.mode}</p>
+              <p class="ledger__summary">{e.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="skills">
+        {skills.map((g) => (
+          <div class="skills__group">
+            <h3 class="label label--ink">{g.group}</h3>
+            <ul role="list" class="chips">
+              {g.items.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Contact settings={settings} />
+</Base>
+
+<style>
+  .ledger { margin: 0; border-top: 1px solid var(--line-strong); }
+  .ledger__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ledger__main { display: grid; gap: 0.35rem; }
+  .ledger__role { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.05; }
+  .ledger__org { font-style: italic; }
+  .ledger__summary { color: var(--ink-soft); max-width: 46rem; }
+  @media (min-width: 48rem) { .ledger__row { grid-template-columns: 12rem minmax(0, 1fr); } .ledger__period { padding-top: 0.45rem; } }
+
+  .skills {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .skills__group { display: grid; gap: 0.9rem; align-content: start; }
+  @media (min-width: 48rem) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .skills { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

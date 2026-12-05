@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Not found · Ashar Khan" description="This page doesn't exist." path="/404/">
+  <section class="section">
+    <div class="wrap nf">
+      <p class="label">Error 404</p>
+      <h1 class="display nf__title">Nothing <span class="hl">here.</span></h1>
+      <p>That page doesn't exist. Try the <a href="/">home page</a> or the <a href="/#work">case files</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { display: grid; gap: 1.5rem; }
+  .nf__title { font-size: clamp(3rem, 1rem + 10vw, 10rem); }
+</style>

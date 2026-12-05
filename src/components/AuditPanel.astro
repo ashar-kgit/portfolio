@@ -1,0 +1,98 @@
+---
+// Numbers here are written by scripts/record-audit.mjs from the real Lighthouse CI
+// and Playwright results. Nothing is typed in by hand.
+import audit from '../data/audit.json';
+
+type LH = { performance: number; accessibility: number; 'best-practices': number; seo: number; pages?: number; version?: string; formFactor?: string };
+const lh = audit.lighthouse as LH | null;
+const axe = audit.axe as { pages: number; violations: number } | null;
+const visual = audit.visual as { widths: number[]; snapshots: number; passed: boolean } | null;
+const recorded = audit.recorded as string | null;
+
+const cats: [keyof LH, string][] = [
+  ['performance', 'Performance'],
+  ['accessibility', 'Accessibility'],
+  ['best-practices', 'Best practices'],
+  ['seo', 'SEO'],
+];
+const date = recorded
+  ? new Date(recorded).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : null;
+---
+<section class="audit" aria-labelledby="audit-title">
+  <div class="wrap">
+    <div class="audit__head">
+      <h2 id="audit-title" class="display audit__title">This site, audited</h2>
+      <p class="audit__lede">
+        The checks I run on client builds also run on this one, in CI, on every push.
+        {date ? <span class="label">Last recorded {date}</span> : <span class="label">Not recorded yet</span>}
+      </p>
+    </div>
+
+    {lh ? (
+      <ul role="list" class="audit__grid">
+        {cats.map(([key, name]) => (
+          <li class="audit__cell">
+            <span class="audit__score">{Math.round(Number(lh[key]) * 100)}</span>
+            <span class="label">Lighthouse · {name}</span>
+          </li>
+        ))}
+        {axe && (
+          <li class="audit__cell">
+            <span class="audit__score">{axe.violations}</span>
+            <span class="label">axe-core violations · {axe.pages} pages, WCAG 2.2 AA</span>
+          </li>
+        )}
+        {visual && (
+          <li class="audit__cell">
+            <span class="audit__score">{visual.widths.length}<span class="audit__unit">×</span></span>
+            <span class="label">Visual-diff widths · {visual.widths.join(' / ')} px · {visual.snapshots} snapshots</span>
+          </li>
+        )}
+      </ul>
+    ) : (
+      <p class="label">Run <code>npm run verify &amp;&amp; npm run audit:record</code> to fill this panel.</p>
+    )}
+    {lh && <p class="audit__foot label">Lighthouse {lh.version} · {lh.formFactor ?? 'mobile'} profile · lowest median-of-3 score across {lh.pages} pages · axe-core and visual diffs via Playwright</p>}
+  </div>
+</section>
+
+<style>
+  .audit { background: var(--ink); color: var(--paper); padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .audit .label { color: #cfc8b6; }
+  .audit__head { display: grid; gap: 1rem 3rem; margin-bottom: 2.5rem; }
+  .audit__title { font-size: clamp(2.4rem, 1.4rem + 4.2vw, 5rem); }
+  .audit__lede { display: grid; gap: 0.6rem; max-width: 30rem; color: #e9e3d3; }
+  @media (min-width: 56rem) { .audit__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+
+  .audit__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid rgb(243 239 228 / 0.25);
+    border-left: 1px solid rgb(243 239 228 / 0.25);
+    margin: 0;
+  }
+  @media (min-width: 48rem) { .audit__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .audit__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+  .audit__cell {
+    display: grid;
+    align-content: space-between;
+    gap: 1.25rem;
+    min-height: 9.5rem;
+    padding: 1rem;
+    border-right: 1px solid rgb(243 239 228 / 0.25);
+    border-bottom: 1px solid rgb(243 239 228 / 0.25);
+  }
+  .audit__score {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: clamp(3.25rem, 2.5rem + 3vw, 5rem);
+    line-height: 0.85;
+    color: var(--mark);
+  }
+  .audit__unit { font-size: 0.5em; margin-left: 0.05em; }
+  .audit__foot { margin-top: 1.25rem; }
+  .audit code { font-family: var(--font-mono); font-size: 0.95em; text-transform: none; }
+</style>

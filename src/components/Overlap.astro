@@ -1,0 +1,156 @@
+---
+// Plots 09:00–18:00 local business hours for each market on a 24h IST axis.
+// Server-rendered for a fixed reference date (so the markup is deterministic),
+// then a tiny inline script recalculates for today's DST offsets and adds a "now" line.
+const zones = [
+  { id: 'in', label: 'India', tz: 'Asia/Kolkata', note: 'IST' },
+  { id: 'uk', label: 'UK', tz: 'Europe/London', note: 'London' },
+  { id: 'eu', label: 'EU', tz: 'Europe/Berlin', note: 'Berlin' },
+  { id: 'ae', label: 'UAE', tz: 'Asia/Dubai', note: 'Dubai' },
+  { id: 'au', label: 'AU', tz: 'Australia/Sydney', note: 'Sydney' },
+];
+const REF = new Date('2026-01-15T06:30:00Z');
+
+function offsetMinutes(tz: string, at: Date) {
+  const part = new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'longOffset' })
+    .formatToParts(at)
+    .find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const m = part.match(/GMT([+-])(\d{2}):(\d{2})/);
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+}
+const IST = 330;
+function segments(tz: string, at: Date) {
+  const start = (((9 * 60 - offsetMinutes(tz, at) + IST) % 1440) + 1440) % 1440;
+  const end = start + 540;
+  return end <= 1440 ? [[start, 540], [0, 0]] : [[start, 1440 - start], [0, end - 1440]];
+}
+const pct = (m: number) => `${((m / 1440) * 100).toFixed(3)}%`;
+const fmt = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const rows = zones.map((z) => {
+  const segs = segments(z.tz, REF);
+  return { ...z, segs, text: `${fmt(segs[0][0])}–${fmt((segs[0][0] + 540) % 1440)} IST` };
+});
+const ticks = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+---
+<section class="overlap" aria-labelledby="overlap-title">
+  <div class="wrap">
+    <div class="overlap__head">
+      <h2 id="overlap-title" class="label label--ink">Working hours, overlapped</h2>
+      <p class="label">
+        09:00–18:00 local in each market, plotted on India time
+        <span class="overlap__now-label" data-now-label hidden>· now <span data-now-time>--:--</span> IST</span>
+      </p>
+    </div>
+
+    <div class="overlap__chart" data-overlap>
+      <ol role="list" class="overlap__rows">
+        {rows.map((r) => (
+          <li class={`overlap__row overlap__row--${r.id}`} data-tz={r.tz}>
+            <span class="overlap__name"><strong>{r.label}</strong> <span class="overlap__city">{r.note}</span></span>
+            <span class="overlap__track">
+              <span class="overlap__bar" style={`left:${pct(r.segs[0][0])};width:${pct(r.segs[0][1])}`}></span>
+              <span class="overlap__bar" style={`left:${pct(r.segs[1][0])};width:${pct(r.segs[1][1])}`}></span>
+            </span>
+            <span class="overlap__time" data-time>{r.text}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="overlap__axis" aria-hidden="true">
+        {ticks.map((t) => <span style={`left:${pct(t * 60)}`}>{String(t).padStart(2, '0')}</span>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-overlap]');
+    if (!root) return;
+    const IST = 330;
+    const off = (tz, at) => {
+      const v = new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'longOffset' })
+        .formatToParts(at).find((p) => p.type === 'timeZoneName')?.value || 'GMT';
+      const m = v.match(/GMT([+-])(\d{2}):(\d{2})/);
+      return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) : 0;
+    };
+    const pct = (m) => (m / 1440) * 100 + '%';
+    const fmt = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    const now = new Date();
+    root.querySelectorAll('[data-tz]').forEach((row) => {
+      const s = (((540 - off(row.dataset.tz, now) + IST) % 1440) + 1440) % 1440;
+      const e = s + 540;
+      const [a, b] = row.querySelectorAll('.overlap__bar');
+      a.style.left = pct(s); a.style.width = pct(Math.min(540, 1440 - s));
+      b.style.left = '0%'; b.style.width = pct(Math.max(0, e - 1440));
+      row.querySelector('[data-time]').textContent = fmt(s) + '–' + fmt(e % 1440) + ' IST';
+    });
+    const istNow = Math.floor(((now.getTime() / 60000 + IST) % 1440 + 1440) % 1440);
+    root.style.setProperty('--x', pct(istNow));
+    root.dataset.live = '';
+    const label = document.querySelector('[data-now-label]');
+    label.querySelector('[data-now-time]').textContent = fmt(istNow);
+    label.hidden = false;
+  })();
+</script>
+
+<style>
+  .overlap { padding-block: clamp(2rem, 4vw, 3rem); background: var(--paper-deep); border-block: 1px solid var(--line); }
+  .overlap__now-label { margin-left: 0.5em; }
+  .overlap__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 1.5rem; }
+  .overlap__chart {
+    --name-w: 6.5rem;
+    --time-w: 0rem;
+    position: relative;
+    padding-bottom: 1.6rem;
+  }
+  .overlap__rows { display: grid; gap: 0.55rem; margin: 0; }
+  .overlap__row {
+    display: grid;
+    grid-template-columns: var(--name-w) minmax(0, 1fr);
+    grid-template-areas: 'name time' 'track track';
+    align-items: center;
+    gap: 0.3rem 0;
+  }
+  .overlap__name { grid-area: name; font-family: var(--font-mono); font-size: 0.75rem; white-space: nowrap; }
+  .overlap__name strong { font-weight: 700; }
+  .overlap__city { color: var(--ink-soft); }
+  .overlap__track {
+    grid-area: track;
+    position: relative;
+    height: 1.35rem;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / 24)),
+      var(--paper);
+    border: 1px solid var(--line);
+  }
+  .overlap__bar { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+  .overlap__row--in .overlap__bar { background: var(--mark); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .overlap__time { grid-area: time; justify-self: end; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-soft); }
+
+  .overlap__axis { position: absolute; left: 0; right: 0; bottom: 0; height: 1.2rem; }
+  .overlap__axis span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-soft);
+  }
+  .overlap__axis span:first-child { transform: none; }
+  .overlap__axis span:last-child { transform: translateX(-100%); }
+  /* "Now" marker, drawn on every track once the script has run. */
+  [data-live] .overlap__track::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: var(--x);
+    width: 2px;
+    background: var(--ok);
+  }
+
+  @media (min-width: 48rem) {
+    .overlap__chart { --name-w: 8.5rem; --time-w: 9.5rem; }
+    .overlap__row { grid-template-columns: var(--name-w) minmax(0, 1fr) var(--time-w); grid-template-areas: 'name track time'; }
+    .overlap__axis { left: var(--name-w); right: var(--time-w); }
+  }
+</style>

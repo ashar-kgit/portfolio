@@ -1,0 +1,91 @@
+---
+import type { CaseStudy } from '../lib/types';
+interface Props { cases: CaseStudy[] }
+const { cases } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">01 / Work</p>
+      <h2 id="work-title" class="display">Case files</h2>
+      <p class="aside">Client work is under NDA, so each case names the sector and region only. No client names, logos or screenshots.</p>
+    </div>
+
+    <ol role="list" class="cases">
+      {cases.map((c, i) => (
+        <li class="case">
+          <a class="case__link" href={`/work/${c.slug.current}/`}>
+            <span class="case__num" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="case__main">
+              <span class="case__meta label">
+                <span>{c.sector}</span><span aria-hidden="true">·</span><span>{c.region}</span><span aria-hidden="true">·</span><span>{c.kind}</span>
+              </span>
+              <span class="case__title">{c.title}</span>
+              <span class="case__summary">{c.summary}</span>
+            </span>
+            <span class="case__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cases { margin: 0; border-top: 1px solid var(--line-strong); }
+  .case { border-bottom: 1px solid var(--line-strong); }
+  .case__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 1.5rem 0.25rem;
+    text-decoration: none;
+    isolation: isolate;
+  }
+  .case__link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--mark);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease);
+  }
+  .case__link:hover::before, .case__link:focus-visible::before { transform: scaleX(1); }
+
+  .case__num {
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .case__main { display: grid; gap: 0.6rem; }
+  .case__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; color: var(--ink-soft); }
+  .case__link:hover .case__meta { color: var(--ink); }
+  .case__title {
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .case__summary { max-width: 44rem; color: var(--ink-soft); }
+  .case__link:hover .case__summary { color: var(--ink); }
+  .case__go { display: none; }
+
+  @media (min-width: 48rem) {
+    .case__link { grid-template-columns: 6rem minmax(0, 1fr) 3.5rem; padding-block: 2rem; align-items: start; }
+    .case__num { font-size: 3.5rem; }
+    .case__go { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 2px solid var(--ink); border-radius: 50%; align-self: center; transition: transform 0.35s var(--ease), background-color 0.2s; }
+    .case__go svg { width: 1.4rem; }
+    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--ink); color: var(--mark); }
+  }
+</style>

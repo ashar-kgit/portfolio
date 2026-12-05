@@ -1,0 +1,98 @@
+---
+import type { SiteSettings } from '../lib/types';
+import { hasCv } from '../lib/content';
+interface Props { settings: SiteSettings }
+const { settings } = Astro.props;
+const cv = hasCv(settings.cvUrl);
+const openTo = settings.availability.replace(/^Open to /i, '').replace(/^./, (ch) => ch.toUpperCase());
+const segments = settings.headline.split('|').map((s) => s.trim());
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <p class="label hero__eyebrow">
+      <span>{settings.name}</span>
+      <span aria-hidden="true">/</span>
+      <span>Portfolio, rev. 2026.12</span>
+    </p>
+
+    <h1 id="hero-title" class="display hero__title">
+      {segments.map((seg, i) => (
+        <span class={`hero__line${i === segments.length - 1 ? ' hero__line--hl' : ''}`} style={`--i:${i}`}>
+          {i > 0 && <span class="sr-only"> | </span>}
+          <span class={i === segments.length - 1 ? 'hl hl--draw' : undefined}>{seg}</span>
+        </span>
+      ))}
+    </h1>
+
+    <div class="hero__body">
+      <p class="hero__intro">{settings.intro}</p>
+      <div class="hero__ctas">
+        <a class="btn" href={`mailto:${settings.email}`}>
+          Email me
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </a>
+        {cv && (
+          <a class="btn btn--ghost" href={settings.cvUrl} download>
+            Download CV <span class="sr-only">(PDF)</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </a>
+        )}
+        <a class="btn btn--ghost" href={settings.linkedin}>
+          LinkedIn
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <dl class="spec" aria-label="At a glance">
+      <div><dt class="label">Based in</dt><dd>{settings.location}</dd></div>
+      <div><dt class="label">Overlap</dt><dd>{settings.overlap.join(' · ')} working hours</dd></div>
+      <div><dt class="label">Open to</dt><dd>{openTo}</dd></div>
+      <div><dt class="label">Experience</dt><dd>{settings.yearsFrontEnd} yrs front-end, {settings.yearsDesign} yrs design &amp; web</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem); }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
+  .hero__eyebrow { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+  .hero__title {
+    font-size: clamp(2.65rem, 0.9rem + 8.4vw, 9.25rem);
+    line-height: 0.88;
+    font-stretch: 62%;
+  }
+  .hero__line { display: block; }
+  .hero__line + .hero__line { border-top: 1px solid var(--line); padding-top: 0.06em; margin-top: 0.04em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__line { animation: slide 0.8s var(--ease) both; animation-delay: calc(var(--i) * 80ms); }
+    /* Transform only: the headline paints on the first frame, so LCP is not delayed. */
+    @keyframes slide { from { transform: translateY(0.18em); } }
+    .hl--draw { animation: draw 0.9s 0.45s var(--ease) both; }
+    @keyframes draw { from { background-size: 0% 78%; } to { background-size: 100% 78%; } }
+  }
+
+  .hero__body { display: grid; gap: 1.75rem; max-width: 40rem; }
+  .hero__intro { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); line-height: 1.45; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .spec { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 2px solid var(--line-strong); }
+  .spec > div { display: grid; gap: 0.3rem; padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
+  .spec dd { font-size: 1.02rem; line-height: 1.35; }
+
+  @media (min-width: 48rem) {
+    .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+  }
+  @media (min-width: 64rem) {
+    .hero__grid { grid-template-columns: minmax(0, 1fr) 19rem; column-gap: 4rem; }
+    .hero__eyebrow, .hero__title { grid-column: 1 / -1; }
+    .hero__body { align-self: start; }
+    .spec { grid-template-columns: minmax(0, 1fr); align-self: start; }
+  }
+</style>

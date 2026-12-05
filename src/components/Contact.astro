@@ -1,0 +1,66 @@
+---
+import type { SiteSettings } from '../lib/types';
+import { hasCv } from '../lib/content';
+interface Props { settings: SiteSettings }
+const { settings } = Astro.props;
+const [user, domain] = settings.email.split('@');
+const links = [
+  { label: 'LinkedIn', href: settings.linkedin, text: settings.linkedin.replace(/^https?:\/\/(www\.)?/, '') },
+  { label: 'GitHub', href: settings.github, text: settings.github.replace(/^https?:\/\//, '') },
+  ...(hasCv(settings.cvUrl) ? [{ label: 'CV', href: settings.cvUrl, text: 'Download PDF', download: true }] : []),
+];
+---
+<section id="contact" class="contact section" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">04 / Contact</p>
+      <h2 id="contact-title" class="display">Let's talk</h2>
+      <p class="aside">{settings.availability}. Remote, from {settings.location}, with {settings.overlap.join(', ')} overlap.</p>
+    </div>
+
+    <a class="contact__email" href={`mailto:${settings.email}`}>
+      <span class="contact__user">{user}</span><span class="contact__at">@{domain}</span>
+    </a>
+
+    <ul role="list" class="contact__links">
+      {links.map((l) => (
+        <li>
+          <span class="label">{l.label}</span>
+          <a href={l.href} download={l.download ? '' : undefined}>{l.text}{l.download && <span class="sr-only"> (CV, PDF)</span>}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact { padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .contact__email {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 0.6rem + 8vw, 8.5rem);
+    line-height: 0.95;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    letter-spacing: -0.01em;
+  }
+  .contact__user {
+    background-image: linear-gradient(var(--mark), var(--mark));
+    background-repeat: no-repeat;
+    background-size: 100% 0.18em;
+    background-position: 0 88%;
+    transition: background-size 0.4s var(--ease);
+  }
+  .contact__email:hover .contact__user, .contact__email:focus-visible .contact__user { background-size: 100% 78%; }
+  .contact__at { color: var(--ink-soft); }
+
+  .contact__links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: clamp(2rem, 4vw, 3rem) 0 0; border-top: 1px solid var(--line-strong); }
+  .contact__links li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: 1rem; padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
+  .contact__links a { font-family: var(--font-mono); font-size: 0.85rem; overflow-wrap: anywhere; padding-block: 0.35rem; }
+  @media (min-width: 56rem) {
+    .contact__links { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
+    .contact__links li { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+import '../styles/global.css';
+import { getContent } from '../lib/content';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path of this page, e.g. "/" or "/work/x/" (used for the canonical link). */
+  path: string;
+}
+const { title, description, path } = Astro.props;
+const { settings } = await getContent();
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
+const year = 2026;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={settings.name} />
+    <meta name="theme-color" content="#f3efe4" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="/">
+          <span class="brand__mark" aria-hidden="true">AK</span>
+          <span class="brand__name">{settings.name}</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul role="list" class="nav">
+            <li><a href="/#work">Work</a></li>
+            <li><a href="/#method">Method</a></li>
+            <li class="nav__hide-sm"><a href="/#experience">Experience</a></li>
+            <li><a href="/#contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <p class="label">© {year} {settings.name}</p>
+        <p class="label">Astro + Sanity · Static build · Gated by Playwright, axe-core &amp; Lighthouse</p>
+        <p class="label"><a href={settings.github}>Source on GitHub</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; }
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    background: var(--ink);
+    color: var(--mark);
+    font-family: var(--font-display);
+    font-stretch: 62%;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+  .brand__name { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  @media (max-width: 26rem) {
+    .brand__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+
+  .nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); margin: 0; }
+  .nav a {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    padding-block: 0.75rem;
+    display: inline-block;
+  }
+  .nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  @media (max-width: 40rem) { .nav__hide-sm { display: none; } }
+
+  main:focus { outline: none; }
+
+  .site-footer { border-top: 2px solid var(--line-strong); padding-block: 2rem 2.5rem; }
+  .site-footer__inner { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
+</style>
