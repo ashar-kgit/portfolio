@@ -89,10 +89,10 @@ export const experience = [
 ];
 
 export const skills = [
-  { group: 'Front-end', items: ['Astro', 'React', 'Next.js', 'JavaScript', 'HTML', 'CSS', 'Component architecture', 'Responsive design', 'Core Web Vitals', 'WCAG accessibility', 'Technical SEO'] },
+  { group: 'Front-end', items: ['Astro', 'React', 'Next.js', 'TypeScript', 'JavaScript', 'HTML', 'CSS', 'Component architecture', 'Responsive design', 'Core Web Vitals', 'WCAG accessibility', 'Technical SEO'] },
   { group: 'CMS & content', items: ['Sanity CMS', 'Content modelling', 'Portable Text', 'WordPress → Astro migration', 'WordPress REST API'] },
   { group: 'Agentic development', items: ['Claude Code', 'Cursor', 'Claude API', 'MCP integrations', 'Plan-first agent workflows', 'Custom agent skills', 'Playwright', 'axe-core', 'Lighthouse'] },
-  { group: 'Ship & design', items: ['Git & GitHub PRs', 'Netlify', 'Vercel', 'Design systems', 'Design tokens', 'Landing page & CRO design'] },
+  { group: 'Ship & design', items: ['Git & GitHub PRs', 'CI/CD (GitHub Actions)', 'Netlify', 'Vercel', 'Design systems', 'Design tokens', 'Landing page & CRO design'] },
 ];
 
 export const caseStudies = [
