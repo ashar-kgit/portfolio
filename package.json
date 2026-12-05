@@ -14,7 +14,8 @@
     "audit:record": "node scripts/record-audit.mjs",
     "todos": "node scripts/list-todos.mjs",
     "seed:ndjson": "node scripts/build-seed-ndjson.mjs",
-    "verify": "npm run check && npm run build && npm run test:e2e && npm run lhci && npm run audit:record"
+    "verify": "npm run check && npm run build && npm run test:e2e && npm run lhci && npm run audit:record",
+    "test:live": "node -e \"process.env.BASE_URL??='https://ashar-khan-nu.vercel.app';require('child_process').execSync('npx playwright test tests/a11y.spec.ts tests/content.spec.ts',{stdio:'inherit',env:process.env})\""
   },
   "engines": {
     "node": ">=22.12"

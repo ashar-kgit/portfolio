@@ -1,5 +1,7 @@
 # Ashar Khan · Portfolio
 
+**Live:** https://ashar-khan-nu.vercel.app
+
 Personal portfolio for front-end / agentic development roles. Built to prove the skills it describes:
 
 - **Astro 7** static site with no client framework, self-hosted subset fonts and one small inline script.
@@ -93,16 +95,23 @@ The site builds from **`src/content/seed.mjs`** until a Sanity project exists. O
 
 Studio guardrails: case-study titles, sectors and summaries reject known de-anonymising words, and metric values starting with `TODO` are hidden on the live site.
 
-## Deploying to Vercel (needs Ashar's yes + accounts)
+## Deployment (Vercel)
 
-1. Push this folder to a GitHub repo under **ashar-kgit** (public is better for a portfolio, so reviewers can read the code and CI).
-2. vercel.com → Add New Project → import the repo. The framework (Astro), build command and `dist` output come from `vercel.json`.
-3. Environment variables (Production + Preview):
-   - `SITE_URL` = the final URL, e.g. `https://asharkhan.dev` (enables canonical links and `sitemap-index.xml`; Vercel's production URL is used if this is empty)
-   - `SANITY_PROJECT_ID`, `SANITY_DATASET` once Sanity is set up (optional before that)
-4. Deploy. Add a custom domain in Vercel → Domains if wanted.
+Live at **https://ashar-khan-nu.vercel.app** (Vercel project `ashar-khan`, team `elvasync-projects`; `ashar-khan.vercel.app` was already taken). The project is connected to `ashar-kgit/portfolio`, so pushes to `main` deploy to production and other branches get preview URLs. Framework, build command and `dist` output come from `vercel.json`, which also sets long-lived font caching and basic security headers.
 
-`vercel.json` sets long-lived caching for fonts and basic security headers.
+- **Canonical URL / sitemap:** taken from `SITE_URL` if set, otherwise from Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, so they already point at the live URL. Set `SITE_URL` in Vercel if a custom domain is added.
+- **Sanity (later):** add `SANITY_PROJECT_ID` and `SANITY_DATASET` to the project's environment variables; until then the build uses the seeded content.
+- **Custom domain (optional):** Vercel → project → Settings → Domains, then set `SITE_URL` to it.
+- **If a push doesn't trigger a build**, start one from the Vercel dashboard (Deployments → Redeploy) or `vercel deploy --prod` from a clean checkout.
+
+### Checking the live site
+
+```bash
+npm run test:live                       # axe + content guards against the live URL (BASE_URL overrides it)
+BASE_URL=https://<preview-url> npx playwright test tests/a11y.spec.ts tests/content.spec.ts
+```
+
+Visual diffs are not run against live (baselines are per-platform local/CI renders).
 
 ## CI (GitHub Actions)
 
@@ -123,15 +132,18 @@ Run `npm run todos` for the live list. Currently:
 - **CV PDF**: deliberately not in the repo (the current CV has a phone number and names the agency). `public/cv/*.pdf` is gitignored and the CV buttons only render when the file exists. To publish one: make a phone-free, anonymised PDF, save it as `public/cv/Ashar_Khan_CV.pdf`, remove the `public/cv/*.pdf` line from `.gitignore`, commit, and refresh the visual baselines (the hero gains a button). Or point `cvUrl` at an external link.
 - **Anonymisation guard terms**: client/agency names are never committed. Locally they live in the untracked `.anon-banned.txt` (one per line); in CI add a repo secret `ANON_BANNED_TERMS` (comma-separated), otherwise that one test is skipped there. For the Studio, put them in `SANITY_STUDIO_BANNED_TERMS` in `studio/.env`.
 
-## Verification evidence (local, 5 Dec 2026, Windows, Chromium 159)
+## Verification evidence (5 Dec 2026)
 
 | Gate | Result |
 | --- | --- |
-| `astro check` | 0 errors, 0 warnings, 0 hints |
+| Local `astro check` | 0 errors, 0 warnings, 0 hints |
 | Playwright | 41 passed (18 visual snapshots, 18 axe runs, 5 content guards; 10 skipped = guards run on desktop only) |
 | axe-core | 0 violations on 6 pages × 3 widths |
 | Lighthouse CI (mobile) | 100 / 100 / 100 / 100 on `/`, `/work/travel-wordpress-to-astro-sanity/`, `/work/this-portfolio/` (median of 3 runs each) |
 | Sanity Studio | `sanity schema validate`: 0 errors, 0 warnings; `sanity build` succeeds |
+| GitHub Actions (Linux) | build, Playwright (40 passed against Linux baselines) and Lighthouse CI all green |
+| Live site, Lighthouse (mobile, from India) | `/` 96 / 100 / 100 / 100 · travel case 100 × 4 · this-portfolio 99 / 100 / 100 / 100 |
+| Live site, axe + content guards | 23 passed, 0 axe violations on 6 pages × 3 widths |
 | Guards mutation-tested | lowering `--ink-soft` contrast fails axe; any CSS change fails the visual diff; a `SHOW_TODOS=1` build fails the TODO guard; turning `showGroundAI` off fails the GroundAI guard |
 
 ## Licences

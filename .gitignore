@@ -14,3 +14,8 @@ studio/.sanity/
 
 # CV PDFs stay out of git until a public (phone-free) version is approved
 public/cv/*.pdf
+
+# Vercel CLI link + pulled env (contains a short-lived OIDC token)
+.vercel
+.env*
+!.env.example
