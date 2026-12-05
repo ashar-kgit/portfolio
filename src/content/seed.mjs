@@ -37,7 +37,7 @@ export const siteSettings = {
   name: 'Ashar Khan',
   headline: 'Front-End Developer | Astro, React & Next.js | Sanity CMS | Agentic Development',
   intro:
-    'I build and migrate production websites in Astro, React and Next.js, with Sanity CMS, for UK clients in mortgage, healthcare, travel and trade services. I work with AI coding agents like Claude Code, plan first, and treat Playwright, axe-core and Lighthouse as gates, not afterthoughts.',
+    'I build and migrate production websites in Astro, React and Next.js, with Sanity CMS, for UK clients in mortgage, healthcare, travel and trade services. I work with AI coding agents like Claude Code and Cursor, plan first, and treat Playwright, axe-core and Lighthouse as gates, not afterthoughts.',
   location: 'India (IST, UTC+05:30)',
   overlap: ['UK', 'UAE', 'EU', 'AU'],
   availability: 'Open to full-time or contract (B2B or EOR)',
@@ -91,7 +91,7 @@ export const experience = [
 export const skills = [
   { group: 'Front-end', items: ['Astro', 'React', 'Next.js', 'JavaScript', 'HTML', 'CSS', 'Component architecture', 'Responsive design', 'Core Web Vitals', 'WCAG accessibility', 'Technical SEO'] },
   { group: 'CMS & content', items: ['Sanity CMS', 'Content modelling', 'Portable Text', 'WordPress → Astro migration', 'WordPress REST API'] },
-  { group: 'Agentic development', items: ['Claude Code', 'Claude API', 'MCP integrations', 'Plan-first agent workflows', 'Custom agent skills', 'Playwright', 'axe-core', 'Lighthouse'] },
+  { group: 'Agentic development', items: ['Claude Code', 'Cursor', 'Claude API', 'MCP integrations', 'Plan-first agent workflows', 'Custom agent skills', 'Playwright', 'axe-core', 'Lighthouse'] },
   { group: 'Ship & design', items: ['Git & GitHub PRs', 'Netlify', 'Vercel', 'Design systems', 'Design tokens', 'Landing page & CRO design'] },
 ];
 
@@ -101,24 +101,24 @@ export const caseStudies = [
     _type: 'caseStudy',
     order: 1,
     slug: { _type: 'slug', current: 'travel-wordpress-to-astro-sanity' },
-    title: 'WordPress to Astro + Sanity, without losing a URL',
-    sector: 'Travel operator',
+    title: 'A 21+ year travel business, rebuilt on Astro + Sanity with rankings intact',
+    sector: 'Travel operator, 21+ years trading',
     region: 'UK',
-    kind: 'Migration',
+    kind: 'Migration + rebuild',
     role: 'Front-end build, content modelling, technical SEO',
     stack: ['Astro', 'Sanity CMS', 'Portable Text', 'WordPress REST API', 'Claude Code', 'Playwright', 'axe-core', 'Lighthouse'],
     summary:
-      'Moved a WordPress site to Astro with Sanity: tours and blog content modelled properly, legacy posts converted to Portable Text and checked block by block, and URLs preserved or redirected.',
-    pipeline: ['WordPress REST API', 'Content model', 'Portable Text', 'Block-count check', 'Sanity', 'Astro'],
+      'A content-rich, high-risk WordPress to Astro + Sanity migration and rebuild. Search rankings and URL parity held through launch, and within three months the business had a record sales month, in its off season.',
+    pipeline: ['WordPress REST API', 'Content model', 'Portable Text', 'Block-count check', 'Sanity', 'Astro rebuild'],
     problem: pt(
-      p('A WordPress site had to move to a custom-coded Astro front end with Sanity as the CMS. Tours and blog posts needed to become structured content types, and the search visibility the old site had built needed to survive the move.'),
-      p('Two risks set the plan: losing content in the conversion, and losing rankings at launch through changed URLs, trailing slashes or heading structure.'),
+      p('The business has been trading for more than 21 years, and its WordPress site carried two decades of tours, blog posts and the search rankings built on them. It had to move to a custom-coded Astro front end with Sanity as the CMS, and it was not only a migration: the site was rebuilt at the same time.'),
+      p('That made it a risky move. Two risks set the plan: losing content in the conversion, and losing rankings at launch through changed URLs, trailing slashes or heading structure. For a business this established, either one would cost real revenue.'),
     ),
     approach: pt(
       p('I ran it as a phased, plan-first build with Claude Code, with a hard review stop after each phase:'),
       li('**Crawl and plan.** Map every URL and template, and model tours and blog posts as structured Sanity content types.'),
       li('**Like-for-like parity build.** Rebuild the existing pages in Astro before improving anything, so differences are easy to spot.'),
-      li('**Targeted improvements.** Only after parity is signed off.'),
+      li('**Targeted improvements.** Only after parity is signed off: the rebuild itself.'),
       p('Content came from the **WordPress REST API**, not scraped HTML, and was converted to **Portable Text**. URLs, trailing slashes and heading structure were preserved, legacy URLs got a redirect map, and `robots.txt` was handled for the old paths.'),
     ),
     verification: pt(
@@ -129,9 +129,12 @@ export const caseStudies = [
       li('**SEO parity:** URL, trailing-slash and heading checks plus the redirect map.'),
     ),
     outcome: pt(
-      p('Tours and blog posts as structured Sanity content, a custom Astro front end, and URL, trailing-slash and heading parity held through launch.'),
+      p('The site launched on Astro + Sanity **without losing its search rankings or URL parity**. Tours and blog posts are now structured Sanity content instead of WordPress pages.'),
+      p('Within three months of the relaunch the business had a **record sales month**, and it came in what is normally an off-season month.'),
     ),
     metrics: [
+      { _key: 'm0', label: 'Sales after relaunch', value: 'Record month within 3 months, in the off season' },
+      { _key: 'm4', label: 'Search rankings and URL parity', value: 'Held through launch' },
       { _key: 'm1', label: 'Documents migrated', value: 'TODO: number of tours + posts' },
       { _key: 'm2', label: 'Lighthouse performance, before → after', value: 'TODO: scores' },
       { _key: 'm3', label: 'URLs preserved / redirected', value: 'TODO: counts' },

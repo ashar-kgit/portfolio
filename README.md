@@ -1,6 +1,6 @@
 # Ashar Khan · Portfolio
 
-**Live:** https://ashar-khan-nu.vercel.app
+**Live:** https://ashardev.vercel.app
 
 Personal portfolio for front-end / agentic development roles. Built to prove the skills it describes:
 
@@ -97,7 +97,7 @@ Studio guardrails: case-study titles, sectors and summaries reject known de-anon
 
 ## Deployment (Vercel)
 
-Live at **https://ashar-khan-nu.vercel.app** (Vercel project `ashar-khan`, team `elvasync-projects`; `ashar-khan.vercel.app` was already taken). The project is connected to `ashar-kgit/portfolio`, so pushes to `main` deploy to production and other branches get preview URLs. Framework, build command and `dist` output come from `vercel.json`, which also sets long-lived font caching and basic security headers.
+Live at **https://ashardev.vercel.app** (Vercel project `ashar-khan`, team `elvasync-projects`). `ashar-dev.app` is also attached to the project but is **not registered** yet, so it won't resolve until the domain is bought; `SITE_URL` is set in Vercel to `https://ashardev.vercel.app` so canonical links and the sitemap never point at the dead domain. After buying `ashar-dev.app`, change `SITE_URL` to it and redeploy. The project is connected to `ashar-kgit/portfolio`, so pushes to `main` deploy to production and other branches get preview URLs. Framework, build command and `dist` output come from `vercel.json`, which also sets long-lived font caching and basic security headers.
 
 - **Canonical URL / sitemap:** taken from `SITE_URL` if set, otherwise from Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, so they already point at the live URL. Set `SITE_URL` in Vercel if a custom domain is added.
 - **Sanity (later):** add `SANITY_PROJECT_ID` and `SANITY_DATASET` to the project's environment variables; until then the build uses the seeded content.

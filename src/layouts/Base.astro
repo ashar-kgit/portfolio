@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { getContent } from '../lib/content';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title: string;
@@ -38,8 +39,8 @@ const year = 2026;
     <header class="site-header">
       <div class="wrap site-header__inner">
         <a class="brand" href="/">
-          <span class="brand__mark" aria-hidden="true">AK</span>
-          <span class="brand__name">{settings.name}</span>
+          <Logo />
+          <span class="sr-only">{settings.name}, home</span>
         </a>
         <nav aria-label="Primary">
           <ul role="list" class="nav">
@@ -75,24 +76,18 @@ const year = 2026;
     gap: 1rem;
     min-height: 4.25rem;
   }
-  .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; }
-  .brand__mark {
-    display: grid;
-    place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+  /* The <AK/> logo on an ink tile, like a code token. */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0.62rem 0.8rem;
     background: var(--ink);
-    color: var(--mark);
-    font-family: var(--font-display);
-    font-stretch: 62%;
-    font-weight: 900;
-    font-size: 1.1rem;
-    letter-spacing: 0.02em;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
   }
-  .brand__name { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-  @media (max-width: 26rem) {
-    .brand__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
+  .brand:hover { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--mark), 4px 4px 0 var(--ink); }
 
   .nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); margin: 0; }
   .nav a {
