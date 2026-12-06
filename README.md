@@ -10,7 +10,7 @@ Personal portfolio for front-end / agentic development roles. Built to prove the
   - **Playwright visual diffs** at 375 / 768 / 1280 px for every page
   - **axe-core** (WCAG 2.0–2.2 A/AA, 4.5:1 contrast) on every page at every width
   - **Lighthouse CI** asserting **≥ 95** in performance, accessibility, best practices and SEO
-  - Content guards: exact hero headline, contact links, any CV link resolves to a real PDF, GroundAI named, no `TODO` leaks, no client/agency names
+  - Content guards: exact hero headline, contact links, CV buttons in the header/hero/band download a real PDF, GroundAI named, no `TODO` leaks, no client/agency names
 
 Case studies are **anonymised** (sector + region only, no client names, logos or screenshots) and use **facts from the CV only**. Anything Ashar has to supply is a `TODO` placeholder (see below).
 
@@ -67,7 +67,7 @@ tests/                    Playwright specs + per-platform visual baselines in __
 scripts/                  record-audit, list-todos, build-seed-ndjson
 lighthouserc.cjs          Lighthouse CI config and 0.95 assertions
 .github/workflows/        quality-gates.yml
-public/cv/                Downloadable CV (PDF, gitignored until a public version exists)
+public/cv/                Downloadable CV (PDF); buttons in the header, hero, a band and contact
 ```
 
 ## Content: seed or Sanity
@@ -129,7 +129,7 @@ Run `npm run todos` for the live list. Currently:
 
 - **Case study metrics** (hidden on the live site until filled): documents migrated, Lighthouse before/after, URLs preserved/redirected (travel migration); pages/variants shipped and any shareable test result (landing pages); the human review step and any measured time saved (Meta Ads Creative Studio).
 - **GroundAI**: named (Ashar confirmed 2026-12-05). The experience entry reads "GroundAI (Gro)" with the #2 Product of the Day launch; `showGroundAI` is `true` in the seed and should be switched on in Sanity after the import. A content test checks it stays named.
-- **CV PDF**: deliberately not in the repo (the current CV has a phone number and names the agency). `public/cv/*.pdf` is gitignored and the CV buttons only render when the file exists. To publish one: make a phone-free, anonymised PDF, save it as `public/cv/Ashar_Khan_CV.pdf`, remove the `public/cv/*.pdf` line from `.gitignore`, commit, and refresh the visual baselines (the hero gains a button). Or point `cvUrl` at an external link.
+- **CV PDF**: published at `public/cv/Ashar_Khan_CV.pdf` (Ashar's go-ahead, 6 Dec 2026). It includes his phone number and names his employer, so it is public in this repo and on the site. To change it, replace the file and push; to take it down, delete the file (the CV buttons disappear on their own) and, since git keeps history, ask for a history rewrite if the old PDF must be purged.
 - **Anonymisation guard terms**: client/agency names are never committed. Locally they live in the untracked `.anon-banned.txt` (one per line); in CI add a repo secret `ANON_BANNED_TERMS` (comma-separated), otherwise that one test is skipped there. For the Studio, put them in `SANITY_STUDIO_BANNED_TERMS` in `studio/.env`.
 
 ## Verification evidence (5 Dec 2026)

@@ -1,9 +1,10 @@
 ---
 import type { SiteSettings } from '../lib/types';
-import { hasCv } from '../lib/content';
+import { hasCv, cvSize } from '../lib/content';
 interface Props { settings: SiteSettings }
 const { settings } = Astro.props;
 const cv = hasCv(settings.cvUrl);
+const size = cv ? cvSize(settings.cvUrl) : '';
 const openTo = settings.availability.replace(/^Open to /i, '').replace(/^./, (ch) => ch.toUpperCase());
 const segments = settings.headline.split('|').map((s) => s.trim());
 ---
@@ -27,16 +28,16 @@ const segments = settings.headline.split('|').map((s) => s.trim());
     <div class="hero__body">
       <p class="hero__intro">{settings.intro}</p>
       <div class="hero__ctas">
+        {cv && (
+          <a class="btn btn--mark" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="hero">
+            Download CV <span class="btn__meta">PDF{size && ` · ${size}`}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </a>
+        )}
         <a class="btn" href={`mailto:${settings.email}`}>
           Email me
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </a>
-        {cv && (
-          <a class="btn btn--ghost" href={settings.cvUrl} download>
-            Download CV <span class="sr-only">(PDF)</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          </a>
-        )}
         <a class="btn btn--ghost" href={settings.linkedin}>
           LinkedIn
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>

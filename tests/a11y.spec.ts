@@ -23,3 +23,11 @@ for (const p of pages) {
     expect(summary, summary.join('\n')).toEqual([]);
   });
 }
+
+// Not a11y strictly, but it needs all three widths: the CV button must be on screen without scrolling.
+for (const p of pages) {
+  test(`cv button above the fold: ${p.name}`, async ({ page }) => {
+    await page.goto(p.path);
+    await expect(page.locator('.site-header a[data-cv="header"]')).toBeInViewport({ ratio: 1 });
+  });
+}

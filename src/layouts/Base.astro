@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { getContent } from '../lib/content';
+import { getContent, hasCv } from '../lib/content';
 import Logo from '../components/Logo.astro';
 
 interface Props {
@@ -13,6 +13,7 @@ const { title, description, path } = Astro.props;
 const { settings } = await getContent();
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 const year = 2026;
+const cv = hasCv(settings.cvUrl);
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -47,7 +48,15 @@ const year = 2026;
             <li><a href="/#work">Work</a></li>
             <li><a href="/#method">Method</a></li>
             <li class="nav__hide-sm"><a href="/#experience">Experience</a></li>
-            <li><a href="/#contact">Contact</a></li>
+            <li class="nav__hide-xs"><a href="/#contact">Contact</a></li>
+            {cv && (
+              <li>
+                <a class="nav__cv" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="header">
+                  CV <span class="sr-only">(PDF download)</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       </div>
@@ -97,6 +106,22 @@ const year = 2026;
   }
   .nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
   @media (max-width: 40rem) { .nav__hide-sm { display: none; } }
+  @media (max-width: 30rem) { .nav__hide-xs { display: none; } }
+
+  /* The CV is the one thing recruiters come for: a filled, always-visible button in the header. */
+  .nav a.nav__cv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    background: var(--mark);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .nav a.nav__cv svg { width: 0.9rem; height: 0.9rem; }
+  .nav a.nav__cv:hover { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--ink); text-decoration: none; }
 
   main:focus { outline: none; }
 

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { createClient, type SanityClient } from '@sanity/client';
 import * as seed from '../content/seed.mjs';
 import type { CaseStudy, Experience, SiteSettings, SkillGroup } from './types';
@@ -56,4 +56,14 @@ export function hasCv(cvUrl: string | undefined): cvUrl is string {
   if (!cvUrl) return false;
   if (/^https?:\/\//.test(cvUrl)) return true;
   return existsSync(new URL(`../../public${cvUrl}`, import.meta.url)) || existsSync(`public${cvUrl}`);
+}
+
+/** Human-readable size of the CV file, e.g. "71 KB" (empty for external URLs). */
+export function cvSize(cvUrl: string): string {
+  try {
+    const kb = Math.round(statSync(`public${cvUrl}`).size / 1024);
+    return `${kb} KB`;
+  } catch {
+    return '';
+  }
 }

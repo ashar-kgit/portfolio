@@ -1,0 +1,49 @@
+---
+import type { SiteSettings } from '../lib/types';
+import { hasCv, cvSize } from '../lib/content';
+interface Props { settings: SiteSettings }
+const { settings } = Astro.props;
+const show = hasCv(settings.cvUrl);
+const size = show ? cvSize(settings.cvUrl) : '';
+---
+{show && (
+  <section class="cv-band" aria-labelledby="cv-title">
+    <div class="wrap cv-band__inner">
+      <div class="cv-band__copy">
+        <p class="label label--ink">Short on time?</p>
+        <h2 id="cv-title" class="display cv-band__title">Get the CV</h2>
+        <p class="cv-band__text">Two pages: experience, selected projects and skills. {settings.availability}.</p>
+      </div>
+      <a class="cv-band__btn" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="band">
+        <span class="cv-band__btn-label">Download CV</span>
+        <span class="cv-band__btn-meta">PDF{size && ` · ${size}`}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      </a>
+    </div>
+  </section>
+)}
+
+<style>
+  .cv-band { background: var(--mark); border-block: 2px solid var(--ink); padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .cv-band__inner { display: grid; gap: 1.75rem; align-items: center; }
+  .cv-band__title { font-size: clamp(3rem, 1.5rem + 7vw, 7.5rem); margin-block: 0.35rem 0.75rem; }
+  .cv-band__text { max-width: 30rem; }
+  .cv-band__btn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'label icon' 'meta icon';
+    align-items: center;
+    gap: 0.2rem 1.25rem;
+    padding: 1.1rem 1.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    text-decoration: none;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .cv-band__btn:hover { transform: translate(-4px, -4px); box-shadow: 6px 6px 0 var(--paper), 6px 6px 0 2px var(--ink); }
+  .cv-band__btn-label { grid-area: label; font-family: var(--font-display); font-stretch: 68%; font-weight: 800; text-transform: uppercase; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.25rem); line-height: 0.95; }
+  .cv-band__btn-meta { grid-area: meta; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #cfc8b6; }
+  .cv-band__btn svg { grid-area: icon; width: clamp(2rem, 1.4rem + 2vw, 3rem); height: auto; color: var(--mark); }
+  @media (min-width: 56rem) { .cv-band__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 4rem; } }
+</style>

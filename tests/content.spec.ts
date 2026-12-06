@@ -42,6 +42,34 @@ test.describe('content guards', () => {
     }
   });
 
+  test('the CV is prominent: header button on every page, hero, band and contact on home', async ({ page }) => {
+    for (const p of pages) {
+      await page.goto(p.path);
+      const header = page.locator('.site-header a[data-cv="header"]');
+      await expect(header, `${p.path} header CV button`).toBeVisible();
+      await expect(header).toHaveAttribute('download', 'Ashar_Khan_CV.pdf');
+    }
+    await page.goto('/');
+    // The hero button must be close behind the fold (within one extra screen).
+    const hero = page.locator('a[data-cv="hero"]');
+    const y = await hero.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    expect(y, 'hero CV button distance from top').toBeLessThan(page.viewportSize()!.height * 2);
+    await expect(page.locator('a[data-cv="band"]')).toBeAttached();
+    await expect(page.locator('#contact a[download]')).toHaveCount(1);
+  });
+
+  test('clicking the CV button downloads the PDF', async ({ page }) => {
+    await page.goto('/');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('a[data-cv="hero"]').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('Ashar_Khan_CV.pdf');
+    const path = await download.path();
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync(path!).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
   test('no TODO placeholders leak into the production build', async ({ page }) => {
     for (const p of pages) {
       await page.goto(p.path);

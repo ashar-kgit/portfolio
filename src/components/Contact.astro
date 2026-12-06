@@ -7,7 +7,7 @@ const [user, domain] = settings.email.split('@');
 const links = [
   { label: 'LinkedIn', href: settings.linkedin, text: settings.linkedin.replace(/^https?:\/\/(www\.)?/, '') },
   { label: 'GitHub', href: settings.github, text: settings.github.replace(/^https?:\/\//, '') },
-  ...(hasCv(settings.cvUrl) ? [{ label: 'CV', href: settings.cvUrl, text: 'Download PDF', download: true }] : []),
+  ...(hasCv(settings.cvUrl) ? [{ label: 'CV', href: settings.cvUrl, text: 'Download PDF', download: 'Ashar_Khan_CV.pdf' }] : []),
 ];
 ---
 <section id="contact" class="contact section" aria-labelledby="contact-title">
@@ -26,7 +26,7 @@ const links = [
       {links.map((l) => (
         <li>
           <span class="label">{l.label}</span>
-          <a href={l.href} download={l.download ? '' : undefined}>{l.text}{l.download && <span class="sr-only"> (CV, PDF)</span>}</a>
+          <a href={l.href} download={l.download}>{l.text}{l.download && <span class="sr-only"> (CV, PDF)</span>}</a>
         </li>
       ))}
     </ul>

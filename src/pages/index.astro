@@ -6,6 +6,7 @@ import WorkList from '../components/WorkList.astro';
 import Method from '../components/Method.astro';
 import AuditPanel from '../components/AuditPanel.astro';
 import Contact from '../components/Contact.astro';
+import CvBand from '../components/CvBand.astro';
 import { getContent } from '../lib/content';
 
 const { settings, cases, experience, skills } = await getContent();
@@ -57,6 +58,7 @@ const orgName = (e: (typeof experience)[number]) =>
     </div>
   </section>
 
+  <CvBand settings={settings} />
   <Contact settings={settings} />
 </Base>
 
