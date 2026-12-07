@@ -29,6 +29,8 @@ export interface Experience {
 
 export interface Metric { _key: string; label: string; value: string }
 
+export interface RepoLink { _key: string; label: string; url: string }
+
 export interface CaseStudy {
   _id: string;
   order: number;
@@ -43,9 +45,11 @@ export interface CaseStudy {
   pipeline: string[];
   problem: PTBlock[];
   approach: PTBlock[];
+  decisions?: PTBlock[];
   verification: PTBlock[];
   outcome: PTBlock[];
   metrics: Metric[];
+  links?: RepoLink[];
 }
 
 export interface SkillGroup { group: string; items: string[] }

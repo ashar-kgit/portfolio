@@ -12,7 +12,7 @@ Personal portfolio for front-end / agentic development roles. Built to prove the
   - **Lighthouse CI** asserting **≥ 95** in performance, accessibility, best practices and SEO
   - Content guards: exact hero headline, contact links, CV buttons in the header/hero/band download a real PDF, GroundAI named, no `TODO` leaks, no client/agency names
 
-Case studies are **anonymised** (sector + region only, no client names, logos or screenshots) and use **facts from the CV only**. Anything Ashar has to supply is a `TODO` placeholder (see below).
+Case studies are **anonymised** (sector + region only, no client names, logos or screenshots) and use only facts from Ashar's CV and his own case-study write-ups. Faults, open questions and "needs work" notes stay off the site, and the two travel clients are never linked to each other.
 
 ---
 

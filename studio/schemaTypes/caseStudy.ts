@@ -49,8 +49,9 @@ export const caseStudy = defineType({
       validation: (r) => r.min(2).max(8),
     }),
     defineField({ name: 'problem', type: 'caseBody', group: 'story', validation: (r) => r.required() }),
-    defineField({ name: 'approach', type: 'caseBody', group: 'story', validation: (r) => r.required() }),
-    defineField({ name: 'verification', type: 'caseBody', group: 'proof', validation: (r) => r.required() }),
+    defineField({ name: 'approach', title: 'What I did', type: 'caseBody', group: 'story', validation: (r) => r.required() }),
+    defineField({ name: 'decisions', title: 'Decisions and trade-offs', type: 'caseBody', group: 'story' }),
+    defineField({ name: 'verification', title: 'How it was checked', type: 'caseBody', group: 'proof', validation: (r) => r.required() }),
     defineField({ name: 'outcome', type: 'caseBody', group: 'proof', validation: (r) => r.required() }),
     defineField({
       name: 'metrics',
@@ -66,6 +67,24 @@ export const caseStudy = defineType({
             defineField({ name: 'value', type: 'string', validation: (r) => r.required() }),
           ],
           preview: { select: { title: 'label', subtitle: 'value' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'links',
+      title: 'Public repos',
+      type: 'array',
+      group: 'proof',
+      description: 'Public code that rebuilds a technique from scratch. Never client repos.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'repoLink',
+          fields: [
+            defineField({ name: 'label', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'url', type: 'url', validation: (r) => r.required().uri({ scheme: ['https'] }) }),
+          ],
+          preview: { select: { title: 'label', subtitle: 'url' } },
         }),
       ],
     }),

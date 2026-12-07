@@ -16,11 +16,13 @@ interface Props { c: CaseStudy; index: number; total: number; next: CaseStudy }
 const { c, index, total, next } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 const sections = [
-  { id: 'problem', title: 'Problem', body: c.problem },
-  { id: 'approach', title: 'Approach', body: c.approach },
-  { id: 'verification', title: 'Verification', body: c.verification },
-  { id: 'outcome', title: 'Outcome', body: c.outcome },
-];
+  { id: 'problem', title: 'Problem and constraints', body: c.problem },
+  { id: 'approach', title: 'What I did', body: c.approach },
+  { id: 'decisions', title: 'Decisions and trade-offs', body: c.decisions },
+  { id: 'verification', title: 'How it was checked', body: c.verification },
+  { id: 'outcome', title: 'Result', body: c.outcome },
+].filter((s) => s.body?.length);
+const links = c.links ?? [];
 const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
 ---
 <Base
@@ -80,7 +82,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
               <span class="label" aria-hidden="true">{pad(i + 1)}</span>
               {s.title}
             </h2>
-            <div class="prose"><PortableText value={s.body} /></div>
+            <div class="prose"><PortableText value={s.body!} /></div>
             {s.id === 'outcome' && metrics.length > 0 && (
               <dl class="metrics">
                 {metrics.map((m) => (
@@ -93,6 +95,16 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
             )}
           </section>
         ))}
+        {links.length > 0 && (
+          <aside class="repos" aria-labelledby="repos-h">
+            <h2 id="repos-h" class="label label--ink">Rebuilt from scratch, public code</h2>
+            <ul role="list">
+              {links.map((l) => (
+                <li><a href={l.url}>{l.label}</a></li>
+              ))}
+            </ul>
+          </aside>
+        )}
         <p class="case-note label">Client and project details are withheld under NDA: sector and region only, no names, logos or screenshots.</p>
       </div>
     </div>
@@ -185,6 +197,10 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
 
   .metrics { display: grid; gap: 0; border-top: 1px solid var(--line-strong); margin-top: 0.5rem; }
   .metrics > div { display: grid; gap: 0.35rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+
+  .repos { display: grid; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 2px solid var(--ink); background: var(--paper); }
+  .repos ul { display: grid; gap: 0.4rem; margin: 0; }
+  .repos a { display: inline-block; padding-block: 0.25rem; overflow-wrap: anywhere; }
 
   .case-note { padding-top: 1.5rem; border-top: 1px dashed var(--line-strong); text-transform: none; letter-spacing: 0; }
 

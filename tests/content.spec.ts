@@ -70,6 +70,30 @@ test.describe('content guards', () => {
     expect(readFileSync(path!).subarray(0, 5).toString()).toBe('%PDF-');
   });
 
+  test('case studies stay broad: no identifying or unfinished material', async ({ page }) => {
+    // Agreed with Ashar: no link between the travel clients, no counts that pin down a business,
+    // and nothing about faults or open items.
+    const banned = [/\brail\b/i, /sister brand/i, /parent brand/i, /\d+ clinics/i, /needs my input/i, /would do differently/i, /pitfall/i];
+    for (const p of pages) {
+      await page.goto(p.path);
+      const text = await page.locator('body').innerText();
+      for (const re of banned) expect(text, `${p.path} contains ${re}`).not.toMatch(re);
+    }
+  });
+
+  test('repo links point only at the public rebuild repos', async ({ page }) => {
+    const allowed = /^https:\/\/github\.com\/ashar-kgit\/(wp-to-astro-sanity|verify-gates|ad-creative-studio)$/;
+    let found = 0;
+    for (const p of pages.filter((x) => x.path.startsWith('/work/'))) {
+      await page.goto(p.path);
+      for (const href of await page.locator('.repos a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+        expect(href).toMatch(allowed);
+        found++;
+      }
+    }
+    expect(found).toBeGreaterThanOrEqual(5);
+  });
+
   test('no TODO placeholders leak into the production build', async ({ page }) => {
     for (const p of pages) {
       await page.goto(p.path);
