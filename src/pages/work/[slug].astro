@@ -53,7 +53,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     <figure class="pipeline" aria-labelledby={`pipe-${c._id}`}>
       <div class="wrap">
         <figcaption id={`pipe-${c._id}`} class="label">How it fits together</figcaption>
-        <ol role="list" class="pipeline__steps">
+        <ol role="list" class:list={['pipeline__steps', { 'pipeline__steps--long': c.pipeline.length > 6 }]}>
           {c.pipeline.map((step, i) => (
             <li><span class="pipeline__i" aria-hidden="true">{pad(i + 1)}</span>{step}</li>
           ))}
@@ -160,6 +160,22 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     .pipeline__steps { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
     .pipeline__steps li + li { margin-left: 0; }
     .pipeline__steps li + li::before { left: 1.2rem; top: -0.9rem; width: 0; height: 0.9rem; border-top: 0; border-left: 2px solid var(--mark); }
+  }
+
+  /* Seven or more steps: equal columns with the number on top, so the diagram stays on one line. */
+  @media (min-width: 48rem) {
+    .pipeline__steps--long { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.9rem; }
+    .pipeline__steps--long li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      min-width: 0;
+      padding: 0.55rem 0.5rem;
+      font-size: 0.64rem;
+      line-height: 1.35;
+    }
+    .pipeline__steps--long li + li { margin-left: 0; }
+    .pipeline__steps--long li + li::before { left: -0.9rem; width: 0.9rem; }
   }
 
   .case-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
