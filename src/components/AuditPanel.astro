@@ -58,18 +58,18 @@ const date = recorded
 </section>
 
 <style>
-  .audit { background: var(--ink); color: var(--paper); padding-block: clamp(3rem, 7vw, 5.5rem); }
-  .audit .label { color: #cfc8b6; }
+  .audit { background: var(--paper-deep); color: var(--ink); border-block: 1px solid var(--line); padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .audit .label { color: var(--ink-soft); }
   .audit__head { display: grid; gap: 1rem 3rem; margin-bottom: 2.5rem; }
   .audit__title { font-size: clamp(2.4rem, 1.4rem + 4.2vw, 5rem); }
-  .audit__lede { display: grid; gap: 0.6rem; max-width: 30rem; color: #e9e3d3; }
+  .audit__lede { display: grid; gap: 0.6rem; max-width: 30rem; color: var(--ink-soft); }
   @media (min-width: 56rem) { .audit__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
 
   .audit__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid rgb(243 239 228 / 0.25);
-    border-left: 1px solid rgb(243 239 228 / 0.25);
+    border-top: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line-strong);
     margin: 0;
   }
   @media (min-width: 48rem) { .audit__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -81,12 +81,11 @@ const date = recorded
     gap: 1.25rem;
     min-height: 9.5rem;
     padding: 1rem;
-    border-right: 1px solid rgb(243 239 228 / 0.25);
-    border-bottom: 1px solid rgb(243 239 228 / 0.25);
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
   }
   .audit__score {
     font-family: var(--font-display);
-    font-stretch: 62%;
     font-weight: 800;
     font-size: clamp(3.25rem, 2.5rem + 3vw, 5rem);
     line-height: 0.85;

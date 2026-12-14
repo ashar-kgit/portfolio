@@ -5,7 +5,7 @@ interface Props { class?: string }
 const { class: className } = Astro.props;
 ---
 <svg class:list={['logo', className]} viewBox="0 0 100 44" aria-hidden="true" focusable="false">
-  <polygon class="logo__hl" points="16.5,13.5 66,11 64.5,37 15,38.5" />
+  <polygon class="logo__hl" points="15.5,4 67,4 65,40 13.5,40" />
   <g fill="none" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter">
     <path class="logo__lt" d="M10 10 L1 22 L10 34" />
     <g class="logo__ak">
@@ -22,7 +22,8 @@ const { class: className } = Astro.props;
 <style>
   .logo { display: block; height: 100%; width: auto; overflow: visible; }
   .logo__hl { fill: var(--logo-accent, var(--mark)); transform-origin: left center; transition: transform 0.35s var(--ease); }
-  .logo__ak, .logo__lt, .logo__sl, .logo__gt { stroke: var(--logo-fg, var(--ink)); }
+  .logo__ak { stroke: var(--logo-on-accent, var(--on-mark)); }
+  .logo__lt, .logo__sl, .logo__gt { stroke: var(--logo-fg, var(--ink)); }
   .logo__lt, .logo__gt { transition: transform 0.35s var(--ease); }
   :global(a:hover) > .logo .logo__lt, :global(a:focus-visible) > .logo .logo__lt { transform: translateX(-3px); }
   :global(a:hover) > .logo .logo__gt, :global(a:focus-visible) > .logo .logo__gt { transform: translateX(3px); }

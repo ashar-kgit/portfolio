@@ -135,9 +135,17 @@ export const caseStudies = [
       p("The site is live with its **search rankings and URL parity held**: 9 content types, a deposit checkout in 5 currencies, editor-managed redirects, a custom sitemap and structured data across surfaces. The team can now manage content and take deposits with no developer or agency."),
       p("Within three months of the relaunch the business had a **record sales month**, and it came in what is normally an off-season month."),
     ),
-    metrics: [
-      { _key: 'm1', label: 'Sales after relaunch', value: 'Record month within 3 months, in the off season' },
-      { _key: 'm2', label: 'Delivery', value: 'About 8.5 months, 95 pull requests' },
+    metrics: [],
+    headline: { value: '+97%', label: 'organic search clicks' },
+    figures: [
+      { _key: 'f1', kind: 'compare', label: 'Organic search clicks', display: '+97%', from: 100, to: 197, fromLabel: 'Nov 2025', toLabel: 'Nov 2026', indexed: true, ga: true },
+      { _key: 'f2', kind: 'compare', label: 'Sessions', display: '+76%', from: 100, to: 176, fromLabel: 'Nov 2025', toLabel: 'Nov 2026', indexed: true, ga: true },
+      { _key: 'f3', kind: 'position', label: 'Average Google position', display: '9.7 → 7.6', from: 9.7, to: 7.6, period: 'Nov 2025 → Nov 2026', note: '2.1 places better (calculated)', ga: true },
+      { _key: 'f4', kind: 'ring', label: 'Lighthouse accessibility', display: '93', value: 93, max: 100, note: 'Live mobile home page' },
+      { _key: 'f5', kind: 'ring', label: 'Lighthouse best practices', display: '100', value: 100, max: 100, note: 'Live mobile home page' },
+      { _key: 'f6', kind: 'ring', label: 'Lighthouse SEO', display: '100', value: 100, max: 100, note: 'Live mobile home page' },
+      { _key: 'f7', kind: 'stat', label: 'Sales month, within 3 months of relaunch', display: 'Record', note: 'In the off season' },
+      { _key: 'f8', kind: 'stat', label: 'Pull requests shipped', display: '95', note: 'Over about 8.5 months' },
     ],
     links: [
       { _key: 'l1', label: 'wp-to-astro-sanity: WordPress to Sanity migration and redirect parity', url: 'https://github.com/ashar-kgit/wp-to-astro-sanity' },
@@ -182,9 +190,14 @@ export const caseStudies = [
       p("**Clean DNS cutover.** Every indexed URL was mapped to a direct port, a 301 or a canonical consolidation, and the legacy image host was closed in favour of the CMS's CDN."),
       p("The client runs inventory, pricing and lead-policy changes without a developer."),
     ),
-    metrics: [
-      { _key: 'm1', label: 'Redirect rules verified', value: '23 / 23' },
-      { _key: 'm2', label: 'Timeline', value: 'About 9 weeks, scaffold to DNS cutover' },
+    metrics: [],
+    headline: { value: '23/23', label: 'redirect rules verified' },
+    figures: [
+      { _key: 'f1', kind: 'ring', label: 'Redirect rules verified', display: '23/23', value: 23, max: 23, note: 'Pre-cutover parity sweep' },
+      { _key: 'f2', kind: 'limit', label: 'Home page LCP', display: '284 ms', value: 284, limit: 2500, limitLabel: '2.5 s "good" limit', note: 'Pre-launch Lighthouse' },
+      { _key: 'f3', kind: 'limit', label: 'Tour page LCP', display: '288 ms', value: 288, limit: 2500, limitLabel: '2.5 s "good" limit', note: 'Pre-launch Lighthouse' },
+      { _key: 'f4', kind: 'limit', label: 'Cumulative layout shift', display: '< 0.01', value: 0.01, limit: 0.1, limitLabel: '0.1 "good" limit', note: 'Pre-launch Lighthouse' },
+      { _key: 'f5', kind: 'stat', label: 'Scaffold to DNS cutover', display: '~9 wk', note: 'Six build phases' },
     ],
     links: [
       { _key: 'l1', label: 'wp-to-astro-sanity: WordPress to Sanity migration and redirect parity', url: 'https://github.com/ashar-kgit/wp-to-astro-sanity' },
@@ -229,9 +242,14 @@ export const caseStudies = [
       p("Regional positioning, a structured-data and SEO foundation, and resilient enquiry delivery."),
       p("The clinic map now renders about 0.8 s after it scrolls into view, instead of waiting for the whole page to load."),
     ),
-    metrics: [
-      { _key: 'm1', label: 'Automated checks per review cycle', value: '85' },
-      { _key: 'm2', label: 'Delivery', value: '71 pull requests' },
+    metrics: [],
+    headline: { value: '+150%', label: 'enquiry forms a month' },
+    figures: [
+      { _key: 'f1', kind: 'compare', label: 'Tracked form completions a month', display: '+150%', from: 10, to: 25, fromLabel: 'Aug 2026', toLabel: 'Nov 2026', note: '2.5× (calculated)', ga: true },
+      { _key: 'f2', kind: 'compare', label: 'Search impressions', display: '3.8×', from: 100, to: 380, fromLabel: 'Jun 2026', toLabel: 'Nov 2026', indexed: true, ga: true },
+      { _key: 'f3', kind: 'range', label: 'Average Google position, every month', display: 'Top 10', from: 5.4, to: 9.0, period: 'Mar → Nov 2026', note: 'Monthly range 5.4 to 9.0', ga: true },
+      { _key: 'f4', kind: 'stat', label: 'Automated checks per review cycle', display: '85' },
+      { _key: 'f5', kind: 'stat', label: 'Pull requests shipped', display: '71' },
     ],
     links: [
       { _key: 'l1', label: 'wp-to-astro-sanity: WordPress to Sanity migration and redirect parity', url: 'https://github.com/ashar-kgit/wp-to-astro-sanity' },
@@ -274,8 +292,10 @@ export const caseStudies = [
     outcome: pt(
       p("Relaunched with old URLs redirected and the lead form delivering by email."),
     ),
-    metrics: [
-      { _key: 'm1', label: 'Delivery', value: 'About 21 pull requests over 7.5 months, part-time' },
+    metrics: [],
+    figures: [
+      { _key: 'f1', kind: 'stat', label: 'Pull requests shipped', display: '~21' },
+      { _key: 'f2', kind: 'stat', label: 'Delivery, part-time', display: '7.5 mo' },
     ],
     links: [],
   },
@@ -351,5 +371,38 @@ export const caseStudies = [
     links: [
       { _key: 'l1', label: 'verify-gates: visual diffs, accessibility checks and Lighthouse budgets', url: 'https://github.com/ashar-kgit/verify-gates' },
     ],
+  },
+];
+
+/** Results for projects that have figures but no full case study. Sector only, no names. */
+export const results = [
+  {
+    _id: 'result-home-services',
+    _type: 'result',
+    order: 1,
+    sector: 'Home services',
+    summary: 'A lead-generation website built around one clear action.',
+    figures: [
+      { _key: 'f1', kind: 'compare', label: 'Tracked form completions', display: '+80%', from: 50, to: 90, fromLabel: 'Sep 2026', toLabel: 'Nov 2026', ga: true },
+      { _key: 'f2', kind: 'compare', label: 'Sessions', display: '+48%', from: 100, to: 148, fromLabel: 'Launch month', toLabel: 'Nov 2026', indexed: true, ga: true },
+    ],
+  },
+  {
+    _id: 'result-automotive',
+    _type: 'result',
+    order: 2,
+    sector: 'Automotive services',
+    summary: 'A local service site built around a guided, step-by-step enquiry.',
+    figures: [
+      { _key: 'f1', kind: 'compare', label: 'Search impressions', display: '3.0×', from: 2642, to: 8008, fromLabel: 'Jun 2026', toLabel: 'Nov 2026', note: '+5,366 (calculated)', ga: true },
+    ],
+  },
+  {
+    _id: 'result-gro',
+    _type: 'result',
+    order: 3,
+    sector: 'AI SaaS · Gro',
+    summary: 'Product design and the marketing site, as part of the core team.',
+    figures: [{ _key: 'f1', kind: 'stat', label: 'Product of the Day on Product Hunt, at launch', display: '#2' }],
   },
 ];

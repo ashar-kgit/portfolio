@@ -1,60 +1,37 @@
 /* ---------- Fonts: latin subsets, self-hosted (SIL OFL, see public/fonts/LICENSE.md) ---------- */
-@font-face {
-  font-family: 'Archivo';
-  src: url('/fonts/archivo-wdth.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/newsreader.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/newsreader-italic.woff2') format('woff2-variations');
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Martian Mono';
-  src: url('/fonts/martian-mono.woff2') format('woff2-variations');
-  font-weight: 100 800;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family: 'Bricolage'; src: url('/fonts/bricolage.woff2') format('woff2-variations'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Onest'; src: url('/fonts/onest.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Martian Mono'; src: url('/fonts/martian-mono.woff2') format('woff2-variations'); font-weight: 100 800; font-display: swap; }
 /* Metric-matched fallbacks keep layout shift near zero while fonts load. */
-@font-face { font-family: 'Archivo Fallback'; src: local('Arial Narrow'), local('Arial'); size-adjust: 82%; ascent-override: 105%; }
-@font-face { font-family: 'Newsreader Fallback'; src: local('Georgia'), local('Times New Roman'); size-adjust: 96%; }
+@font-face { font-family: 'Bricolage Fallback'; src: local('Arial'); size-adjust: 97%; }
+@font-face { font-family: 'Onest Fallback'; src: local('Arial'); size-adjust: 102%; }
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens: near-black and neon green ---------- */
 :root {
-  --paper: #f3efe4;
-  --paper-deep: #e8e1cf;
-  --ink: #16140f;
-  --ink-soft: #4d483d;
-  --line: rgb(22 20 15 / 0.16);
-  --line-strong: rgb(22 20 15 / 0.85);
-  --mark: #d7f75b;
-  --mark-deep: #c3e43c;
-  --ok: #1a6b3c;
-  --todo: #8a3b12;
+  --paper: #060807;
+  --paper-deep: #0b0f0d;
+  --surface: #0f1512;
+  --ink: #eef5f0;
+  --ink-soft: #a3b4a9;
+  --line: rgb(238 245 240 / 0.12);
+  --line-strong: rgb(238 245 240 / 0.28);
+  --mark: #39ff88;
+  --mark-deep: #22e974;
+  --on-mark: #03140a;
+  --ok: #39ff88;
+  --todo: #ffb86b;
 
-  --font-display: 'Archivo', 'Archivo Fallback', 'Arial Narrow', sans-serif;
-  --font-body: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-display: 'Bricolage', 'Bricolage Fallback', sans-serif;
+  --font-body: 'Onest', 'Onest Fallback', system-ui, sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
 
   --gutter: clamp(1rem, 4vw, 3rem);
   --max: 82rem;
-  --radius: 2px;
+  --radius: 4px;
+  --radius-lg: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -75,15 +52,16 @@ body {
   position: relative;
   isolation: isolate;
 }
-/* Paper grain, behind everything. */
+/* Faint column lines and a neon bloom, behind everything. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .09 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background:
+    radial-gradient(60rem 36rem at 85% -5%, rgb(57 255 136 / 0.09), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(238 245 240 / 0.045) 0 1px, transparent 1px calc(100% / 6));
 }
 
 img, svg { display: block; max-width: 100%; }
@@ -94,13 +72,12 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18e
 a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--mark);
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--mark);
   border-radius: var(--radius);
 }
 
-::selection { background: var(--mark); color: var(--ink); }
+::selection { background: var(--mark); color: var(--on-mark); }
 
 .sr-only {
   position: absolute !important;
@@ -139,11 +116,9 @@ a:hover { text-decoration-thickness: 2px; }
 
 .display {
   font-family: var(--font-display);
-  font-stretch: 68%;
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
 }
 
 .section { padding-block: clamp(4rem, 9vw, 8rem); }
@@ -154,25 +129,16 @@ a:hover { text-decoration-thickness: 2px; }
   align-items: end;
   padding-bottom: 1.25rem;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
-  border-bottom: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
 }
 @media (min-width: 48rem) {
   .section-head { grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 2rem; }
 }
-.section-head h2 { font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.5rem); }
+.section-head h2 { font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.25rem); }
 .section-head .aside { max-width: 26rem; color: var(--ink-soft); font-size: 1rem; }
 
-/* Highlighter stroke, the site's one accent. */
-.hl {
-  background-image: linear-gradient(100deg, transparent 0.2em, var(--mark) 0.2em, var(--mark) calc(100% - 0.15em), transparent calc(100% - 0.15em));
-  background-repeat: no-repeat;
-  background-size: 100% 78%;
-  background-position: 0 62%;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding-inline: 0.12em;
-  margin-inline: -0.12em;
-}
+/* Neon emphasis */
+.hl { color: var(--mark); }
 
 /* Buttons */
 .btn {
@@ -194,12 +160,13 @@ a:hover { text-decoration-thickness: 2px; }
   text-decoration: none;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
 }
-.btn:hover { transform: translate(-3px, -3px); box-shadow: 3px 3px 0 var(--ink); }
-.btn--ghost { --bg: transparent; --fg: var(--ink); }
-.btn--mark { --bg: var(--mark); --fg: var(--ink); font-weight: 700; }
+.btn { border-radius: 99px; }
+.btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -8px rgb(57 255 136 / 0.55); }
+.btn--ghost { --bg: transparent; --fg: var(--ink); border-color: var(--line-strong); }
+.btn--mark { --bg: var(--mark); --fg: var(--on-mark); border-color: var(--mark); font-weight: 700; }
 .btn--mark:hover { --bg: var(--mark-deep); }
-.btn__meta { font-weight: 500; opacity: 1; padding-left: 0.65rem; border-left: 2px solid var(--ink); }
-.btn--ghost:hover { --bg: var(--mark); }
+.btn__meta { font-weight: 500; opacity: 1; padding-left: 0.65rem; border-left: 2px solid currentColor; }
+.btn--ghost:hover { --fg: var(--mark); border-color: var(--mark); }
 .btn svg { width: 1rem; height: 1rem; flex: none; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
@@ -220,7 +187,6 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--todo);
   border: 1.5px dashed var(--todo);
   padding: 0.2rem 0.45rem;
-  background: rgb(255 255 255 / 0.5);
 }
 
 /* Entrance motion */
@@ -228,3 +194,7 @@ a:hover { text-decoration-thickness: 2px; }
   .rise { animation: rise 0.9s var(--ease) both; animation-delay: calc(var(--i, 0) * 90ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 }
+
+/* Scroll reveal: only added by script when motion is welcome, so content is never hidden without it. */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.reveal.is-in { opacity: 1; transform: none; }

@@ -7,9 +7,19 @@ import Method from '../components/Method.astro';
 import AuditPanel from '../components/AuditPanel.astro';
 import Contact from '../components/Contact.astro';
 import CvBand from '../components/CvBand.astro';
+import Tools from '../components/Tools.astro';
+import Services from '../components/Services.astro';
+import Results from '../components/Results.astro';
 import { getContent } from '../lib/content';
 
-const { settings, cases, experience, skills } = await getContent();
+const { settings, cases, experience, skills, results } = await getContent();
+// Headline counters use real figures only: CV tenure and two charted client results.
+const stats = [
+  { count: parseInt(settings.yearsFrontEnd, 10), suffix: '+', label: 'Years in front-end' },
+  { count: parseInt(settings.yearsDesign, 10), suffix: '+', label: 'Years in design and web' },
+  { count: 97, prefix: '+', suffix: '%', label: 'Organic search clicks, travel' },
+  { count: 150, prefix: '+', suffix: '%', label: 'Enquiry forms a month, healthcare' },
+];
 const orgName = (e: (typeof experience)[number]) =>
   settings.showGroundAI && e.orgConfirmedName ? e.orgConfirmedName : e.org;
 ---
@@ -18,16 +28,18 @@ const orgName = (e: (typeof experience)[number]) =>
   description={`${settings.name}: front-end developer building and migrating production sites in Astro, React and Next.js with Sanity CMS, using plan-first agentic workflows. Based in India, working UK, UAE, EU and AU hours.`}
   path="/"
 >
-  <Hero settings={settings} />
-  <Overlap />
+  <Hero settings={settings} stats={stats} />
+  <Tools />
+  <Services />
   <WorkList cases={cases} />
+  <Results cases={cases} results={results} />
   <Method />
   <AuditPanel />
 
   <section id="experience" class="section" aria-labelledby="experience-title">
     <div class="wrap">
       <div class="section-head">
-        <p class="label">03 / Experience</p>
+        <p class="label">// 04 Experience</p>
         <h2 id="experience-title" class="display">Ledger</h2>
         <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web. Full history in the CV.</p>
       </div>
@@ -58,6 +70,7 @@ const orgName = (e: (typeof experience)[number]) =>
     </div>
   </section>
 
+  <Overlap />
   <CvBand settings={settings} />
   <Contact settings={settings} />
 </Base>
@@ -72,7 +85,7 @@ const orgName = (e: (typeof experience)[number]) =>
     border-bottom: 1px solid var(--line);
   }
   .ledger__main { display: grid; gap: 0.35rem; }
-  .ledger__role { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.05; }
+  .ledger__role { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.05; }
   .ledger__org { font-style: italic; }
   .ledger__summary { color: var(--ink-soft); max-width: 46rem; }
   @media (min-width: 48rem) { .ledger__row { grid-template-columns: 12rem minmax(0, 1fr); } .ledger__period { padding-top: 0.45rem; } }

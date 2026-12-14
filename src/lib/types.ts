@@ -31,6 +31,30 @@ export interface Metric { _key: string; label: string; value: string }
 
 export interface RepoLink { _key: string; label: string; url: string }
 
+export interface Figure {
+  _key: string;
+  kind: 'compare' | 'position' | 'range' | 'ring' | 'limit' | 'stat';
+  label: string;
+  /** Headline value as text; the graphic only illustrates it. */
+  display: string;
+  from?: number;
+  to?: number;
+  value?: number;
+  max?: number;
+  limit?: number;
+  limitLabel?: string;
+  fromLabel?: string;
+  toLabel?: string;
+  period?: string;
+  note?: string;
+  /** Bars are drawn as an index (earlier period = 100) because only the change is known. */
+  indexed?: boolean;
+  /** From GA4 / Search Console: needs the "all marketing work" caveat. */
+  ga?: boolean;
+}
+
+export interface ResultEntry { _id: string; order: number; sector: string; summary: string; figures: Figure[] }
+
 export interface CaseStudy {
   _id: string;
   order: number;
@@ -50,6 +74,8 @@ export interface CaseStudy {
   outcome: PTBlock[];
   metrics: Metric[];
   links?: RepoLink[];
+  headline?: { value: string; label: string };
+  figures?: Figure[];
 }
 
 export interface SkillGroup { group: string; items: string[] }

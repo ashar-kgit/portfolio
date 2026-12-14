@@ -123,7 +123,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
 <style>
   .case-head { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
   .case-head__crumbs { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
-  .case-head__title { font-size: clamp(2.5rem, 1.2rem + 5.6vw, 6.5rem); font-stretch: 62%; max-width: 18ch; text-wrap: balance; }
+  .case-head__title { font-size: clamp(2.2rem, 1.2rem + 3.8vw, 4.5rem); max-width: 18ch; text-wrap: balance; }
   .case-head__summary { margin-top: 1.5rem; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem); line-height: 1.45; max-width: 44rem; }
   .case-head__meta {
     display: grid;
@@ -134,8 +134,8 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
   .case-head__meta > div { display: grid; gap: 0.3rem; padding: 0.9rem 1rem 0.9rem 0; border-bottom: 1px solid var(--line); }
   @media (min-width: 56rem) { .case-head__meta { grid-template-columns: 1fr 1fr 1fr 2fr; } }
 
-  .pipeline { background: var(--ink); color: var(--paper); padding-block: 1.75rem 2rem; }
-  .pipeline .label { color: #cfc8b6; }
+  .pipeline { background: var(--paper-deep); color: var(--ink); border-block: 1px solid var(--line); padding-block: 1.75rem 2rem; }
+  .pipeline .label { color: var(--ink-soft); }
   .pipeline__steps { display: flex; flex-wrap: wrap; gap: 0.6rem 0; margin: 1rem 0 0; }
   .pipeline__steps li {
     display: inline-flex;
@@ -144,7 +144,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     font-family: var(--font-mono);
     font-size: 0.78rem;
     padding: 0.55rem 0.8rem;
-    border: 1px solid rgb(243 239 228 / 0.45);
+    border: 1px solid var(--line-strong);
   }
   .pipeline__steps li + li { margin-left: 1.6rem; position: relative; }
   .pipeline__steps li + li::before {
@@ -195,7 +195,6 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     align-items: baseline;
     gap: 0.9rem;
     font-family: var(--font-display);
-    font-stretch: 75%;
     font-weight: 800;
     font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
     line-height: 1;
@@ -222,6 +221,6 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
 
   .next { border-top: 2px solid var(--line-strong); }
   .next__link { display: grid; gap: 0.75rem; padding-block: clamp(2.5rem, 5vw, 4rem); text-decoration: none; }
-  .next__title { font-family: var(--font-display); font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 1rem + 4vw, 4.5rem); line-height: 0.92; max-width: 22ch; }
+  .next__title { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 1rem + 4vw, 4.5rem); line-height: 0.92; max-width: 22ch; }
   .next__link:hover .next__title { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.08em; }
 </style>

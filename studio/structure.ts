@@ -8,4 +8,5 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem('caseStudy').title('Case studies'),
       S.documentTypeListItem('experience').title('Experience'),
+      S.documentTypeListItem('result').title('Results'),
     ]);

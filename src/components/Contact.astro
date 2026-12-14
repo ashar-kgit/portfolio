@@ -13,7 +13,7 @@ const links = [
 <section id="contact" class="contact section" aria-labelledby="contact-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="label">04 / Contact</p>
+      <p class="label">// 05 Contact</p>
       <h2 id="contact-title" class="display">Let's talk</h2>
       <p class="aside">{settings.availability}. Remote, from {settings.location}, with {settings.overlap.join(', ')} overlap.</p>
     </div>
@@ -38,22 +38,15 @@ const links = [
   .contact__email {
     display: inline-block;
     font-family: var(--font-display);
-    font-stretch: 62%;
     font-weight: 800;
-    font-size: clamp(2.2rem, 0.6rem + 8vw, 8.5rem);
+    font-size: clamp(1.7rem, 0.4rem + 5.6vw, 5.25rem);
     line-height: 0.95;
     text-decoration: none;
     overflow-wrap: anywhere;
     letter-spacing: -0.01em;
   }
-  .contact__user {
-    background-image: linear-gradient(var(--mark), var(--mark));
-    background-repeat: no-repeat;
-    background-size: 100% 0.18em;
-    background-position: 0 88%;
-    transition: background-size 0.4s var(--ease);
-  }
-  .contact__email:hover .contact__user, .contact__email:focus-visible .contact__user { background-size: 100% 78%; }
+  .contact__user { transition: color 0.25s; }
+  .contact__email:hover .contact__user, .contact__email:focus-visible .contact__user { color: var(--mark); }
   .contact__at { color: var(--ink-soft); }
 
   .contact__links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: clamp(2rem, 4vw, 3rem) 0 0; border-top: 1px solid var(--line-strong); }

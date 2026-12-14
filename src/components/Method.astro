@@ -14,7 +14,7 @@ const gates = [
 <section id="method" class="method section" aria-labelledby="method-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="label">02 / Method</p>
+      <p class="label">// 03 Method</p>
       <h2 id="method-title" class="display">Plan first. <span class="hl">Gate everything.</span></h2>
       <p class="aside">I build with Claude Code in phases with hard review stops. The agent does the typing; the gates decide when it's done.</p>
     </div>
@@ -65,13 +65,12 @@ const gates = [
     border: 2px solid var(--ink);
     border-radius: 50%;
     font-family: var(--font-display);
-    font-stretch: 62%;
     font-weight: 800;
     font-size: 1.5rem;
   }
-  .phase__title { font-family: var(--font-display); font-stretch: 75%; font-weight: 700; font-size: 1.75rem; line-height: 1; }
+  .phase__title { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1; }
   .phase p { color: var(--ink-soft); max-width: 26rem; }
-  .phase .phase__stop { color: var(--ink); display: inline-flex; gap: 0.5rem; align-items: center; background: var(--mark); width: fit-content; padding: 0.35rem 0.6rem; }
+  .phase .phase__stop { color: var(--on-mark); display: inline-flex; gap: 0.5rem; align-items: center; background: var(--mark); width: fit-content; padding: 0.35rem 0.6rem; }
 
   @media (min-width: 56rem) {
     .phases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -79,7 +78,7 @@ const gates = [
     .phase + .phase { padding-left: 2rem; border-left: 1px dashed var(--line-strong); }
   }
 
-  .gates { margin-top: clamp(2.5rem, 5vw, 4rem); border: 2px solid var(--ink); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); }
+  .gates { margin-top: clamp(2.5rem, 5vw, 4rem); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); }
   .gates__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; margin: 1.25rem 0 0; }
   .gates__list li { display: grid; gap: 0.2rem; padding-left: 1.75rem; position: relative; }
   .gates__list li::before {

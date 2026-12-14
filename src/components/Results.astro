@@ -1,0 +1,57 @@
+---
+import Figure from './Figure.astro';
+import type { CaseStudy, ResultEntry } from '../lib/types';
+interface Props { cases: CaseStudy[]; results: ResultEntry[] }
+const { cases, results } = Astro.props;
+
+const groups = [
+  ...cases
+    .map((c) => ({ title: c.sector, summary: c.title, href: `/work/${c.slug.current}/`, figures: (c.figures ?? []).filter((f) => f.ga) }))
+    .filter((g) => g.figures.length),
+  ...results.map((r) => ({ title: r.sector, summary: r.summary, href: undefined, figures: r.figures })),
+];
+---
+<section id="results" class="section results" aria-labelledby="results-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">// 02 Results</p>
+      <h2 id="results-title" class="display">In numbers</h2>
+      <p class="aside">Each block is one project over the period shown.</p>
+    </div>
+
+    <div class="results__groups">
+      {groups.map((g) => (
+        <article class="group" data-reveal data-size={g.figures.length}>
+          <header class="group__head">
+            <h3 class="group__title">{g.title}</h3>
+            <p class="group__summary">{g.summary}</p>
+            {g.href && <a class="group__link" href={g.href}>Read the case <span class="sr-only">for {g.title}</span> →</a>}
+          </header>
+          <div class="group__figures">
+            {g.figures.map((f) => <Figure f={f} />)}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="results__caveat" data-caveat>Figures come from GA4 and Search Console. They reflect all the marketing work on each site, not the build alone; figures marked as calculated are derived from those numbers.</p>
+  </div>
+</section>
+
+<style>
+  .results__groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .group { display: grid; gap: 1.25rem; align-content: start; min-width: 0; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
+  .group__head { display: grid; gap: 0.5rem; justify-items: start; align-content: start; }
+  .group__title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
+  .group__summary { color: var(--ink-soft); font-size: 0.95rem; max-width: 40rem; }
+  .group__link { font-family: var(--font-mono); font-size: 0.72rem; color: var(--mark); padding-block: 0.3rem; }
+  .group__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  @media (min-width: 62rem) {
+    .results__groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .group[data-size='3'], .group[data-size='4'] { grid-column: 1 / -1; grid-template-columns: 17rem minmax(0, 1fr); }
+    .group__figures { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+    .group[data-size='1'] .group__figures, .group[data-size='2'] .group__figures { grid-template-columns: minmax(0, 1fr); }
+    .group[data-size='1'], .group[data-size='2'] { grid-template-rows: 8.5rem auto; }
+  }
+  .results__caveat { margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-soft); max-width: 48rem; }
+</style>

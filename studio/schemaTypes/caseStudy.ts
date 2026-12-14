@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { figureList } from './figure';
 
 // Words that would de-anonymise a case study. Client/agency names are NOT kept in this public
 // repo: list them in SANITY_STUDIO_BANNED_TERMS (comma-separated) in studio/.env.
@@ -88,6 +89,13 @@ export const caseStudy = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'headline',
+      type: 'object',
+      group: 'card',
+      fields: [defineField({ name: 'value', type: 'string' }), defineField({ name: 'label', type: 'string' })],
+    }),
+    { ...figureList(), group: 'proof' },
   ],
   orderings: [{ title: 'Order', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
   preview: {

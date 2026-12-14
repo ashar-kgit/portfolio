@@ -1,0 +1,29 @@
+<script is:inline>
+  // Scroll reveals and number counters. Skipped entirely for reduced motion or without
+  // IntersectionObserver, so the server-rendered content is always what people see.
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const count = (el) => {
+      const end = Number(el.dataset.count), t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / 1400);
+        el.textContent = (el.dataset.prefix || '') + Math.round(end * (1 - Math.pow(1 - k, 3))) + (el.dataset.suffix || '');
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        if (e.target.dataset.count) count(e.target);
+        e.target.classList.add('is-in');
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      // Only hide what is still below the fold, so nothing on screen blinks.
+      if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal'); io.observe(el); }
+    });
+    document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
+  })();
+</script>

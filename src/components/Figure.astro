@@ -1,0 +1,118 @@
+---
+// One charted number. The value is always real text; bars, dials and scales only illustrate it,
+// so they are hidden from screen readers. No JavaScript and no chart library.
+import type { Figure } from '../lib/types';
+
+interface Props { f: Figure; period?: boolean }
+const { f } = Astro.props;
+
+const pct = (v: number, max: number) => `${Math.max(1.5, Math.min(100, (v / max) * 100)).toFixed(2)}%`;
+// Google positions: 1 is best and sits on the left of a 1–10 scale.
+const pos = (p: number) => `${(((p - 1) / 9) * 100).toFixed(2)}%`;
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const peak = Math.max(f.from ?? 0, f.to ?? 0) || 1;
+const RING = 2 * Math.PI * 26;
+---
+<figure class={`fig fig--${f.kind}`} data-figure={f.kind}>
+  <figcaption class="fig__label">{f.label}</figcaption>
+  <p class="fig__value">{f.display}</p>
+
+  {f.kind === 'compare' && (
+    <div class="fig__bars">
+      {([[f.fromLabel, f.from, 'was'], [f.toLabel, f.to, 'now']] as const).map(([label, v, tone]) => (
+        <div class="fig__bar">
+          <span class="fig__bar-label">{label}</span>
+          <span class="fig__track" aria-hidden="true"><span class={`fig__fill fig__fill--${tone}`} style={`width:${pct(v!, peak)}`}></span></span>
+          <span class="fig__bar-value">{fmt(v!)}</span>
+        </div>
+      ))}
+      {f.indexed && <p class="fig__note">Indexed, earlier period = 100 (calculated from the change)</p>}
+    </div>
+  )}
+
+  {f.kind === 'position' && (
+    <div class="fig__scale">
+      <span class="fig__rail" aria-hidden="true">
+        <span class="fig__span" style={`left:${pos(f.to!)};width:calc(${pos(f.from!)} - ${pos(f.to!)})`}></span>
+        <span class="fig__dot fig__dot--was" style={`left:${pos(f.from!)}`}></span>
+        <span class="fig__dot fig__dot--now" style={`left:${pos(f.to!)}`}></span>
+      </span>
+      <span class="fig__ticks"><span>1 · top</span><span>5</span><span>10</span></span>
+    </div>
+  )}
+
+  {f.kind === 'range' && (
+    <div class="fig__scale">
+      <span class="fig__rail" aria-hidden="true">
+        <span class="fig__band" style={`left:${pos(f.from!)};width:calc(${pos(f.to!)} - ${pos(f.from!)})`}></span>
+      </span>
+      <span class="fig__ticks"><span>1 · top</span><span>5</span><span>10</span></span>
+    </div>
+  )}
+
+  {f.kind === 'ring' && (
+    <svg class="fig__ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <circle cx="32" cy="32" r="26" class="fig__ring-track" />
+      <circle cx="32" cy="32" r="26" class="fig__ring-fill" stroke-dasharray={`${(RING * f.value!) / f.max!} ${RING}`} />
+    </svg>
+  )}
+
+  {f.kind === 'limit' && (
+    <div class="fig__limit">
+      <span class="fig__track" aria-hidden="true"><span class="fig__fill fig__fill--now" style={`width:${pct(f.value!, f.limit!)}`}></span></span>
+      <span class="fig__ticks"><span>0</span><span>{f.limitLabel}</span></span>
+    </div>
+  )}
+
+  {f.period && <p class="fig__note">{f.period}</p>}
+  {f.note && <p class="fig__note">{f.note}</p>}
+</figure>
+
+<style>
+  .fig {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    margin: 0;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .fig__label { font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.5; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+  .fig__value { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 1.6rem + 1.6vw, 3rem); line-height: 1; color: var(--mark); white-space: nowrap; }
+  .fig__note { font-size: 0.82rem; line-height: 1.4; color: var(--ink-soft); }
+
+  .fig__bars { display: grid; gap: 0.6rem; margin-top: auto; }
+  .fig__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'label value' 'track track'; gap: 0.25rem 0.5rem; }
+  .fig__bar-label { grid-area: label; font-size: 0.8rem; color: var(--ink-soft); }
+  .fig__bar-value { grid-area: value; font-family: var(--font-mono); font-size: 0.72rem; }
+  .fig__track { grid-area: track; display: block; height: 0.6rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .fig__fill { display: block; height: 100%; border-radius: 99px; transform-origin: left; }
+  .fig__fill--was { background: var(--ink-soft); }
+  .fig__fill--now { background: var(--mark); }
+
+  .fig__scale, .fig__limit { display: grid; gap: 0.55rem; margin-top: auto; padding-top: 0.5rem; }
+  .fig__rail { position: relative; display: block; height: 0.5rem; margin-inline: 0.4rem; border-radius: 99px; background: var(--line); }
+  .fig__span, .fig__band { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+  .fig__span { background: color-mix(in srgb, var(--mark) 45%, transparent); }
+  .fig__band { background: var(--mark); }
+  .fig__dot { position: absolute; top: 50%; width: 0.9rem; height: 0.9rem; border-radius: 50%; transform: translate(-50%, -50%); }
+  .fig__dot--was { background: var(--ink-soft); }
+  .fig__dot--now { background: var(--mark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 25%, transparent); }
+  .fig__ticks { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-soft); }
+
+  .fig__ring { width: 5.5rem; height: 5.5rem; margin-top: auto; transform: rotate(-90deg); }
+  .fig__ring-track, .fig__ring-fill { fill: none; stroke-width: 7; }
+  .fig__ring-track { stroke: var(--line); }
+  .fig__ring-fill { stroke: var(--mark); stroke-linecap: round; }
+
+  /* Bars grow as they scroll into view, where the browser supports it. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .fig__fill, .fig__band, .fig__span { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; transform-origin: left; }
+      @keyframes grow { from { transform: scaleX(0); } }
+    }
+  }
+</style>

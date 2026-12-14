@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { createClient, type SanityClient } from '@sanity/client';
 import * as seed from '../content/seed.mjs';
-import type { CaseStudy, Experience, SiteSettings, SkillGroup } from './types';
+import type { CaseStudy, Experience, ResultEntry, SiteSettings, SkillGroup } from './types';
 
 const projectId = import.meta.env.SANITY_PROJECT_ID as string | undefined;
 const dataset = (import.meta.env.SANITY_DATASET as string | undefined) || 'production';
@@ -17,9 +17,9 @@ function sanity(): SanityClient {
 }
 
 const caseFields = `_id, order, slug, title, sector, region, kind, role, stack, summary, pipeline,
-  problem, approach, decisions, verification, outcome, metrics, links`;
+  problem, approach, decisions, verification, outcome, metrics, links, headline, figures`;
 
-let cache: Promise<{ settings: SiteSettings; cases: CaseStudy[]; experience: Experience[]; skills: SkillGroup[] }> | undefined;
+let cache: Promise<{ settings: SiteSettings; cases: CaseStudy[]; experience: Experience[]; skills: SkillGroup[]; results: ResultEntry[] }> | undefined;
 
 export function getContent() {
   cache ??= (async () => {
@@ -29,19 +29,22 @@ export function getContent() {
         cases: [...(seed.caseStudies as CaseStudy[])].sort((a, b) => a.order - b.order),
         experience: [...(seed.experience as Experience[])].sort((a, b) => a.order - b.order),
         skills: seed.skills as SkillGroup[],
+        results: [...(seed.results as ResultEntry[])].sort((a, b) => a.order - b.order),
       };
     }
     const data = await sanity().fetch(`{
       "settings": *[_id == "siteSettings"][0],
       "cases": *[_type == "caseStudy"] | order(order asc) { ${caseFields} },
       "experience": *[_type == "experience"] | order(order asc),
-      "skills": *[_id == "siteSettings"][0].skills
+      "skills": *[_id == "siteSettings"][0].skills,
+      "results": *[_type == "result"] | order(order asc)
     }`);
     return {
       settings: { ...(seed.siteSettings as SiteSettings), ...data.settings },
       cases: data.cases,
       experience: data.experience,
       skills: data.skills?.length ? data.skills : (seed.skills as SkillGroup[]),
+      results: data.results,
     };
   })();
   return cache;

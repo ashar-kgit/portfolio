@@ -1,0 +1,83 @@
+---
+// The stack listed on the CV. Logos are from Simple Icons (CC0); the marks belong to their owners.
+// Tools without a logo there show their name only.
+import {
+  siAstro, siReact, siNextdotjs, siTypescript, siJavascript, siHtml5, siCss, siSanity, siWordpress,
+  siClaude, siAnthropic, siCursor, siGit, siGithub, siNetlify, siVercel, siLighthouse,
+} from 'simple-icons';
+
+const tools: { name: string; icon?: { path: string } }[] = [
+  { name: 'Astro', icon: siAstro }, { name: 'React', icon: siReact }, { name: 'Next.js', icon: siNextdotjs },
+  { name: 'TypeScript', icon: siTypescript }, { name: 'JavaScript', icon: siJavascript }, { name: 'HTML', icon: siHtml5 },
+  { name: 'CSS', icon: siCss }, { name: 'Sanity', icon: siSanity }, { name: 'WordPress', icon: siWordpress },
+  { name: 'Claude Code', icon: siClaude }, { name: 'Claude API', icon: siAnthropic }, { name: 'Cursor', icon: siCursor },
+  { name: 'Git', icon: siGit }, { name: 'GitHub', icon: siGithub }, { name: 'Netlify', icon: siNetlify },
+  { name: 'Vercel', icon: siVercel }, { name: 'Playwright' }, { name: 'axe-core' }, { name: 'Lighthouse', icon: siLighthouse },
+  { name: 'Photoshop' }, { name: 'Canva' },
+];
+---
+<section class="tools" aria-labelledby="tools-title" data-tools>
+  <div class="wrap tools__head">
+    <div>
+      <p class="label">// Tools</p>
+      <h2 id="tools-title" class="display tools__title">My stack</h2>
+    </div>
+    <button type="button" class="tools__pause" data-pause aria-pressed="false" hidden>Pause motion</button>
+  </div>
+  <div class="tools__viewport">
+    <div class="tools__track">
+      {[false, true].map((copy) => (
+        <ul role="list" class="tools__list" aria-hidden={copy ? 'true' : undefined}>
+          {tools.map((t) => (
+            <li class="tool">
+              {t.icon
+                ? <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={t.icon.path} /></svg>
+                : <span class="tool__dot" aria-hidden="true">{t.name.slice(0, 2)}</span>}
+              <span class="tool__name">{t.name}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-tools]');
+    const btn = root?.querySelector('[data-pause]');
+    if (!btn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const paused = root.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Play motion' : 'Pause motion';
+    });
+  })();
+</script>
+
+<style>
+  .tools { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-block: 1px solid var(--line); background: var(--paper-deep); }
+  .tools__head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
+  .tools__title { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); margin-top: 0.35rem; }
+  .tools__pause { min-height: 2.25rem; padding: 0.35rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
+  .tools__viewport { overflow: hidden; }
+  .tools__track { display: flex; width: max-content; }
+  .tools__list { display: flex; gap: 1rem; margin: 0; padding-right: 1rem; }
+  .tool { display: grid; justify-items: center; align-content: center; gap: 0.75rem; width: 8rem; height: 8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.25s, transform 0.25s var(--ease), color 0.25s; }
+  .tool:hover { border-color: var(--mark); color: var(--mark); transform: translateY(-6px); }
+  .tool svg { width: 2.4rem; height: 2.4rem; fill: currentColor; }
+  .tool__dot { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; border: 1.5px solid currentColor; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+  .tool__name { font-family: var(--font-mono); font-size: 0.66rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tools__track { animation: marquee 46s linear infinite; }
+    .tools:hover .tools__track, .tools.is-paused .tools__track { animation-play-state: paused; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tools__track { width: auto; justify-content: center; }
+    .tools__list { flex-wrap: wrap; justify-content: center; padding: 0 var(--gutter); }
+    .tools__list[aria-hidden] { display: none; }
+  }
+</style>

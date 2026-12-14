@@ -7,7 +7,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <section id="work" class="section" aria-labelledby="work-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="label">01 / Work</p>
+      <p class="label">// 01 Work</p>
       <h2 id="work-title" class="display">Case files</h2>
       <p class="aside">Client work is under NDA, so each case names the sector and region only. No client names, logos or screenshots.</p>
     </div>
@@ -24,6 +24,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span class="case__title">{c.title}</span>
               <span class="case__summary">{c.summary}</span>
             </span>
+            {c.headline && (
+              <span class="case__headline">
+                <strong>{c.headline.value}</strong>
+                <span>{c.headline.label}</span>
+              </span>
+            )}
             <span class="case__go" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             </span>
@@ -60,17 +66,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .case__num {
     font-family: var(--font-display);
-    font-stretch: 62%;
     font-weight: 800;
     font-size: 2rem;
     line-height: 1;
   }
   .case__main { display: grid; gap: 0.6rem; }
   .case__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; color: var(--ink-soft); }
-  .case__link:hover .case__meta { color: var(--ink); }
+  .case__link:hover, .case__link:focus-visible { color: var(--on-mark); }
+  .case__link:hover .case__meta, .case__link:focus-visible .case__meta { color: var(--on-mark); }
   .case__title {
     font-family: var(--font-display);
-    font-stretch: 75%;
     font-weight: 700;
     font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.6rem);
     line-height: 1;
@@ -78,14 +83,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     text-wrap: balance;
   }
   .case__summary { max-width: 44rem; color: var(--ink-soft); }
-  .case__link:hover .case__summary { color: var(--ink); }
+  .case__link:hover .case__summary, .case__link:focus-visible .case__summary { color: var(--on-mark); }
   .case__go { display: none; }
+  .case__headline { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+  .case__headline strong { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--mark); }
+  .case__headline span { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--ink-soft); }
+  .case__link:hover .case__headline :is(strong, span), .case__link:focus-visible .case__headline :is(strong, span) { color: var(--on-mark); }
 
   @media (min-width: 48rem) {
-    .case__link { grid-template-columns: 6rem minmax(0, 1fr) 3.5rem; padding-block: 2rem; align-items: start; }
-    .case__num { font-size: 3.5rem; }
-    .case__go { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 2px solid var(--ink); border-radius: 50%; align-self: center; transition: transform 0.35s var(--ease), background-color 0.2s; }
+    .case__link { grid-template-columns: 6rem minmax(0, 1fr) 11rem 3.5rem; padding-block: 2rem; align-items: start; }
+    .case__num { font-size: 3rem; }
+    .case__headline { grid-column: 3; grid-row: 1; flex-direction: column; align-self: center; align-items: flex-start; }
+    .case__headline strong { font-size: 2.6rem; }
+    .case__go { grid-column: 4; grid-row: 1; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 1px solid var(--line-strong); border-radius: 50%; align-self: center; transition: transform 0.35s var(--ease), background-color 0.2s; }
     .case__go svg { width: 1.4rem; }
-    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--ink); color: var(--mark); }
+    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--on-mark); color: var(--mark); }
   }
 </style>
