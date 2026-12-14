@@ -37,7 +37,7 @@ export const siteSettings = {
   name: 'Ashar Khan',
   headline: 'Front-End Developer | Astro, React & Next.js | Sanity CMS | Agentic Development',
   intro:
-    'I build and migrate production websites in Astro, React and Next.js, with Sanity CMS, for clients in trade services. I work with AI coding agents like Claude Code and Cursor, plan first, and treat Playwright, axe-core and Lighthouse as gates, not afterthoughts.',
+    'Fast, accessible websites for growing businesses, built with strategy and best practices and proven after launch.',
   location: 'India (IST, UTC+05:30)',
   overlap: ['UK', 'UAE', 'EU', 'AU'],
   availability: 'Open to full-time or contract (B2B or EOR)',
@@ -61,7 +61,7 @@ export const experience = [
     org: 'UK digital marketing agency',
     mode: 'Full-time, remote',
     summary:
-      'Build and ship custom-coded client sites in Astro, React and Next.js; migrate WordPress to Astro + Sanity; own technical SEO safeguards and run delivery end to end.',
+      'Custom-coded client sites, WordPress migrations and delivery end to end.',
   },
   {
     _id: 'exp-ai-saas',
@@ -73,7 +73,7 @@ export const experience = [
     orgConfirmedName: 'GroundAI (Gro)',
     mode: 'Contract, remote',
     summary:
-      'Core design team member on a launch that ranked #2 Product of the Day on Product Hunt. Built asset frameworks and a brand guide for marketing, investor decks and growth campaigns.',
+      'Design team member on a launch ranked #2 Product of the Day on Product Hunt.',
   },
   {
     _id: 'exp-earlier',
@@ -84,7 +84,7 @@ export const experience = [
     org: 'Agencies and in-house teams',
     mode: 'India and remote',
     summary:
-      'Design and UX lead across 17 B2B websites, creative direction for 15+ campaigns, and visual design. The base my front-end work grew out of.',
+      'Design, UX and creative direction across 17 B2B websites and 15+ campaigns.',
   },
 ];
 
@@ -102,6 +102,8 @@ export const caseStudies = [
     order: 1,
     slug: { _type: 'slug', current: 'travel-wordpress-to-astro-sanity' },
     title: "A 21+ year travel business moved off WordPress with rankings intact",
+    shortTitle: 'A travel platform, off WordPress',
+    shortSummary: 'A booking platform replaced WordPress, and a record sales month followed.',
     sector: "Adventure travel operator, 21+ years",
     region: 'UK',
     kind: "Migration + booking platform",
@@ -157,6 +159,8 @@ export const caseStudies = [
     order: 2,
     slug: { _type: 'slug', current: 'uk-tour-operator-replatform' },
     title: "WordPress to Astro at full parity, in about nine weeks",
+    shortTitle: 'WordPress to Astro in nine weeks',
+    shortSummary: 'Full parity at cutover, with all 23 redirect rules verified.',
     sector: "Specialist tour operator",
     region: 'UK',
     kind: 'Replatform',
@@ -209,6 +213,8 @@ export const caseStudies = [
     order: 3,
     slug: { _type: 'slug', current: 'psychology-practice-rebuild' },
     title: "A multi-location psychology practice, rebuilt for regional search",
+    shortTitle: 'A practice rebuilt for search',
+    shortSummary: 'Rebuilt for regional search, with resilient enquiry delivery.',
     sector: "Private psychology practice",
     region: 'UK',
     kind: "Rebuild + SEO/CRO",
@@ -261,6 +267,8 @@ export const caseStudies = [
     order: 4,
     slug: { _type: 'slug', current: 'mortgage-broker-lead-generation' },
     title: "Lead generation for a regulated mortgage broker",
+    shortTitle: 'Lead generation, compliance first',
+    shortSummary: 'A regulated lead-gen site, with old URLs preserved.',
     sector: "FCA-regulated mortgage broker",
     region: 'UK',
     kind: "Lead-gen site + compliance",
@@ -305,6 +313,8 @@ export const caseStudies = [
     order: 5,
     slug: { _type: 'slug', current: 'meta-ads-creative-studio' },
     title: 'Meta Ads Creative Studio, an AI-assisted internal tool',
+    shortTitle: 'Meta Ads Creative Studio',
+    shortSummary: 'A creative brief in, ad copy and a design brief out.',
     sector: 'Internal tool',
     region: 'Agency',
     kind: 'AI tool',
@@ -342,6 +352,8 @@ export const caseStudies = [
     order: 6,
     slug: { _type: 'slug', current: 'this-portfolio' },
     title: 'This portfolio, built the way I build client sites',
+    shortTitle: 'This portfolio',
+    shortSummary: 'The one build you can inspect, gated in CI.',
     sector: 'Personal',
     region: 'Open source',
     kind: 'Proof of work',

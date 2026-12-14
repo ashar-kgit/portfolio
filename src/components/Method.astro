@@ -1,14 +1,14 @@
 ---
 const phases = [
-  { n: 'A', title: 'Crawl and plan', body: 'Map every URL, template and content type before writing code. The plan is reviewed before the agent builds anything.' },
-  { n: 'B', title: 'Like-for-like parity build', body: 'Rebuild what exists first, so any difference from the original is a bug, not a design decision.' },
-  { n: 'C', title: 'Targeted improvements', body: 'Only once parity is signed off: performance, accessibility, content model and conversion work.' },
+  { n: 'A', title: 'Crawl and plan', body: 'Map every URL and content type, then review the plan.' },
+  { n: 'B', title: 'Like-for-like parity build', body: 'Rebuild what exists first, so any difference is a bug.' },
+  { n: 'C', title: 'Targeted improvements', body: 'Only then improve speed, access and conversion.' },
 ];
 const gates = [
-  { tool: 'Playwright', what: 'Visual diffs at mobile, tablet and desktop widths' },
-  { tool: 'axe-core', what: 'Accessibility checks to a 4.5:1 contrast standard' },
-  { tool: 'Lighthouse', what: 'Core Web Vitals and performance budgets' },
-  { tool: 'SEO parity', what: 'URLs, trailing slashes, headings, redirect map, robots.txt' },
+  { tool: 'Playwright', what: 'Visual diffs at three widths' },
+  { tool: 'axe-core', what: 'Accessibility and contrast' },
+  { tool: 'Lighthouse', what: 'Core Web Vitals budgets' },
+  { tool: 'SEO parity', what: 'URLs, headings, redirects' },
 ];
 ---
 <section id="method" class="method section" aria-labelledby="method-title">
@@ -16,7 +16,7 @@ const gates = [
     <div class="section-head">
       <p class="label">// 03 Method</p>
       <h2 id="method-title" class="display">Plan first. <span class="hl">Gate everything.</span></h2>
-      <p class="aside">I build with Claude Code in phases with hard review stops. The agent does the typing; the gates decide when it's done.</p>
+      <p class="aside">Claude Code, in phases, with a review stop after each one.</p>
     </div>
 
     <ol role="list" class="phases">
@@ -68,7 +68,7 @@ const gates = [
     font-weight: 800;
     font-size: 1.5rem;
   }
-  .phase__title { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1; }
+  .phase__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 0.8rem + 0.8vw, 1.6rem); line-height: 1.2; }
   .phase p { color: var(--ink-soft); max-width: 26rem; }
   .phase .phase__stop { color: var(--on-mark); display: inline-flex; gap: 0.5rem; align-items: center; background: var(--mark); width: fit-content; padding: 0.35rem 0.6rem; }
 

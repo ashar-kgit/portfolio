@@ -89,6 +89,8 @@ export const caseStudy = defineType({
         }),
       ],
     }),
+    defineField({ name: 'shortTitle', type: 'string', group: 'card', description: 'One line on the home page.', validation: (r) => r.max(40) }),
+    defineField({ name: 'shortSummary', type: 'string', group: 'card', validation: (r) => r.max(90) }),
     defineField({
       name: 'headline',
       type: 'object',

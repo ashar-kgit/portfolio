@@ -74,6 +74,8 @@ export interface CaseStudy {
   outcome: PTBlock[];
   metrics: Metric[];
   links?: RepoLink[];
+  shortTitle?: string;
+  shortSummary?: string;
   headline?: { value: string; label: string };
   figures?: Figure[];
 }

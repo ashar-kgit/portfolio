@@ -24,7 +24,7 @@ const date = recorded
     <div class="audit__head">
       <h2 id="audit-title" class="display audit__title">This site, audited</h2>
       <p class="audit__lede">
-        The checks I run on client builds also run on this one, in CI, on every push.
+        The checks I run on client builds run here too.
         {date ? <span class="label">Last recorded {date}</span> : <span class="label">Not recorded yet</span>}
       </p>
     </div>
@@ -53,7 +53,7 @@ const date = recorded
     ) : (
       <p class="label">Run <code>npm run verify &amp;&amp; npm run audit:record</code> to fill this panel.</p>
     )}
-    {lh && <p class="audit__foot label">Lighthouse {lh.version} · {lh.formFactor ?? 'mobile'} profile · lowest median-of-3 score across {lh.pages} pages · axe-core and visual diffs via Playwright</p>}
+    {lh && <p class="audit__foot label">Lighthouse {lh.version} · {lh.formFactor ?? 'mobile'} · lowest score across {lh.pages} pages</p>}
   </div>
 </section>
 
@@ -61,9 +61,9 @@ const date = recorded
   .audit { background: var(--paper-deep); color: var(--ink); border-block: 1px solid var(--line); padding-block: clamp(3rem, 7vw, 5.5rem); }
   .audit .label { color: var(--ink-soft); }
   .audit__head { display: grid; gap: 1rem 3rem; margin-bottom: 2.5rem; }
-  .audit__title { font-size: clamp(2.4rem, 1.4rem + 4.2vw, 5rem); }
+  .audit__title { font-size: clamp(1.9rem, 1.2rem + 3vw, 4rem); }
   .audit__lede { display: grid; gap: 0.6rem; max-width: 30rem; color: var(--ink-soft); }
-  @media (min-width: 56rem) { .audit__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+  @media (min-width: 70rem) { .audit__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
 
   .audit__grid {
     display: grid;

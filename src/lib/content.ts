@@ -17,7 +17,7 @@ function sanity(): SanityClient {
 }
 
 const caseFields = `_id, order, slug, title, sector, region, kind, role, stack, summary, pipeline,
-  problem, approach, decisions, verification, outcome, metrics, links, headline, figures`;
+  problem, approach, decisions, verification, outcome, metrics, links, headline, figures, shortTitle, shortSummary`;
 
 let cache: Promise<{ settings: SiteSettings; cases: CaseStudy[]; experience: Experience[]; skills: SkillGroup[]; results: ResultEntry[] }> | undefined;
 

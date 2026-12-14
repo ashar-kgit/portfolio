@@ -12,7 +12,7 @@ const size = show ? cvSize(settings.cvUrl) : '';
       <div class="cv-band__copy">
         <p class="label cv-band__kicker">Short on time?</p>
         <h2 id="cv-title" class="display cv-band__title">Get the CV</h2>
-        <p class="cv-band__text">Two pages: experience, selected projects and skills. {settings.availability}.</p>
+        <p class="cv-band__text">Two pages: experience, projects and skills.</p>
       </div>
       <a class="cv-band__btn" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="band">
         <span class="cv-band__btn-label">Download CV</span>
@@ -43,7 +43,7 @@ const size = show ? cvSize(settings.cvUrl) : '';
     text-decoration: none;
     transition: box-shadow 0.3s var(--ease);
   }
-  .cv-band__btn:hover { box-shadow: 0 0 34px -6px rgb(215 247 91 / 0.65); }
+  .cv-band__btn:hover { box-shadow: 0 0 34px -6px rgb(96 135 255 / 0.65); }
   .cv-band__btn:focus-visible { outline-color: var(--ink); }
   .cv-band__btn-label { grid-area: label; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); line-height: 1; white-space: nowrap; }
   .cv-band__btn-meta { grid-area: meta; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-mark); }

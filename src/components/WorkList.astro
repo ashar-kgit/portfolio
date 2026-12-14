@@ -9,7 +9,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="section-head">
       <p class="label">// 01 Work</p>
       <h2 id="work-title" class="display">Case files</h2>
-      <p class="aside">Client work is under NDA, so each case names the sector and region only. No client names, logos or screenshots.</p>
+      <p class="aside">Under NDA, so sector and region only. No names or screenshots.</p>
     </div>
 
     <ol role="list" class="cases">
@@ -21,8 +21,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <span class="case__meta label">
                 <span>{c.sector}</span><span aria-hidden="true">·</span><span>{c.region}</span><span aria-hidden="true">·</span><span>{c.kind}</span>
               </span>
-              <span class="case__title">{c.title}</span>
-              <span class="case__summary">{c.summary}</span>
+              <span class="case__title">{c.shortTitle ?? c.title}</span>
+              <span class="case__summary">{c.shortSummary ?? c.summary}</span>
             </span>
             {c.headline && (
               <span class="case__headline">
@@ -77,7 +77,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .case__title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.6rem);
+    font-size: clamp(1.35rem, 1rem + 1.4vw, 2.2rem);
     line-height: 1;
     letter-spacing: -0.01em;
     text-wrap: balance;

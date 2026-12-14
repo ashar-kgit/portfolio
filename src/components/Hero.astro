@@ -41,7 +41,7 @@ const [first, ...rest] = settings.name.split(' ');
         </li>
       ))}
     </ul>
-    <p class="stats__note">Search and enquiry figures are from client projects (GA4 and Search Console) and reflect all marketing work on those sites, not the build alone.</p>
+    <p class="stats__note">Client figures from GA4 and Search Console. They reflect all marketing work, not the build alone.</p>
   </div>
 </section>
 
@@ -52,10 +52,11 @@ const [first, ...rest] = settings.name.split(' ');
   .hero__copy { display: grid; gap: 1.25rem; justify-items: start; }
   .hero__name { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.4rem, 1.4rem + 8.2vw, 7.5rem); line-height: 0.92; letter-spacing: -0.04em; }
   .hero__last { color: var(--accent-text); text-shadow: 0 0 40px rgb(64 104 255 / 0.35); }
-  .hero__role { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.15rem, 0.95rem + 1vw, 1.75rem); line-height: 1.35; }
+  .hero__role { font-family: var(--font-display); font-weight: 500; font-size: clamp(0.92rem, 0.5rem + 0.68vw, 1.1rem); line-height: 1.45; }
+  @media (min-width: 70rem) { .hero__role { white-space: nowrap; } }
   .hero__seg { display: inline-block; }
   .hero__sep { color: var(--accent-text); }
-  .hero__intro { max-width: 38rem; color: var(--ink-soft); }
+  .hero__intro { max-width: 34rem; font-size: 1.2rem; color: var(--ink-soft); }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .spec { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; padding-top: 1rem; border-top: 1px solid var(--line); width: 100%; }
   .spec > div { display: grid; gap: 0.2rem; }

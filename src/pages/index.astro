@@ -12,7 +12,7 @@ import Services from '../components/Services.astro';
 import Results from '../components/Results.astro';
 import { getContent } from '../lib/content';
 
-const { settings, cases, experience, skills, results } = await getContent();
+const { settings, cases, experience, results } = await getContent();
 // Headline counters use real figures only: CV tenure and two charted client results.
 const stats = [
   { count: parseInt(settings.yearsFrontEnd, 10), suffix: '+', label: 'Years in front-end' },
@@ -41,7 +41,7 @@ const orgName = (e: (typeof experience)[number]) =>
       <div class="section-head">
         <p class="label">// 04 Experience</p>
         <h2 id="experience-title" class="display">Ledger</h2>
-        <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web. Full history in the CV.</p>
+        <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web.</p>
       </div>
 
       <ol role="list" class="ledger">
@@ -57,16 +57,6 @@ const orgName = (e: (typeof experience)[number]) =>
         ))}
       </ol>
 
-      <div class="skills">
-        {skills.map((g) => (
-          <div class="skills__group">
-            <h3 class="label label--ink">{g.group}</h3>
-            <ul role="list" class="chips">
-              {g.items.map((s) => <li>{s}</li>)}
-            </ul>
-          </div>
-        ))}
-      </div>
     </div>
   </section>
 
@@ -85,18 +75,9 @@ const orgName = (e: (typeof experience)[number]) =>
     border-bottom: 1px solid var(--line);
   }
   .ledger__main { display: grid; gap: 0.35rem; }
-  .ledger__role { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); line-height: 1.05; }
+  .ledger__role { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.15rem, 0.8rem + 0.9vw, 1.6rem); line-height: 1.2; }
   .ledger__org { font-style: italic; }
   .ledger__summary { color: var(--ink-soft); max-width: 46rem; }
   @media (min-width: 48rem) { .ledger__row { grid-template-columns: 12rem minmax(0, 1fr); } .ledger__period { padding-top: 0.45rem; } }
 
-  .skills {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-  }
-  .skills__group { display: grid; gap: 0.9rem; align-content: start; }
-  @media (min-width: 48rem) { .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 72rem) { .skills { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
