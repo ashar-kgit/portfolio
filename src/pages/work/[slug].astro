@@ -1,6 +1,7 @@
 ---
 import { PortableText } from 'astro-portabletext';
 import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
 import { getContent, isTodo, showTodos } from '../../lib/content';
 import type { CaseStudy } from '../../lib/types';
 
@@ -23,6 +24,11 @@ const sections = [
   { id: 'outcome', title: 'Result', body: c.outcome },
 ].filter((s) => s.body?.length);
 const links = c.links ?? [];
+// Charts for the search and enquiry figures (or the first four proof numbers); the rest as one-liners.
+const figures = c.figures ?? [];
+const ga = figures.filter((f) => f.ga);
+const charted = ga.length ? ga : figures.slice(0, 4);
+const rest = figures.filter((f) => !charted.includes(f));
 const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
 ---
 <Base
@@ -49,6 +55,25 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
         </dl>
       </div>
     </header>
+
+    {figures.length > 0 && (
+      <section class="numbers" aria-labelledby="numbers-title">
+        <div class="wrap">
+          <h2 id="numbers-title" class="label numbers__title">// Results in numbers</h2>
+          <div class="numbers__grid">
+            {charted.map((f) => <Figure f={f} />)}
+          </div>
+          {rest.length > 0 && (
+            <ul role="list" class="numbers__rest">
+              {rest.map((f) => <li><strong>{f.display}</strong><span>{f.label}</span></li>)}
+            </ul>
+          )}
+          {ga.length > 0 && (
+            <p class="numbers__caveat" data-caveat>GA4 and Search Console figures for this project. They reflect all marketing work on the site, not the build alone. Where only a percentage is known, the earlier period is drawn as 100.</p>
+          )}
+        </div>
+      </section>
+    )}
 
     <figure class="pipeline" aria-labelledby={`pipe-${c._id}`}>
       <div class="wrap">
@@ -178,6 +203,15 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     .pipeline__steps--long li + li::before { left: -0.9rem; width: 0.9rem; }
   }
 
+  .numbers { padding-bottom: clamp(2rem, 4vw, 3rem); }
+  .numbers__title { margin-bottom: 1rem; }
+  .numbers__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  .numbers__rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1.5rem; margin: 1rem 0 0; }
+  .numbers__rest li { display: flex; align-items: baseline; gap: 0.75rem; padding-block: 0.75rem; border-top: 1px solid var(--line); }
+  .numbers__rest strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent-text); white-space: nowrap; }
+  .numbers__rest span { font-size: 0.88rem; color: var(--ink-soft); }
+  .numbers__caveat { margin-top: 1rem; max-width: 48rem; font-size: 0.82rem; color: var(--ink-soft); }
+
   .case-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
   .case-side { display: grid; gap: 2rem; align-content: start; }
   .toc ol { display: grid; gap: 0.25rem; margin: 0.75rem 0 0; }
@@ -213,7 +247,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
   .metrics { display: grid; gap: 0; border-top: 1px solid var(--line-strong); margin-top: 0.5rem; }
   .metrics > div { display: grid; gap: 0.35rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
 
-  .repos { display: grid; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 2px solid var(--ink); background: var(--paper); }
+  .repos { display: grid; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
   .repos ul { display: grid; gap: 0.4rem; margin: 0; }
   .repos a { display: inline-block; padding-block: 0.25rem; overflow-wrap: anywhere; }
 

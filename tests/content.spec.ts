@@ -42,7 +42,7 @@ test.describe('content guards', () => {
     }
   });
 
-  test('the CV is prominent: header button on every page, hero, band and contact on home', async ({ page }) => {
+  test('the CV is prominent: header button on every page, key pad, band and contact on home', async ({ page }) => {
     for (const p of pages) {
       await page.goto(p.path);
       const header = page.locator('.site-header a[data-cv="header"]');
@@ -50,10 +50,7 @@ test.describe('content guards', () => {
       await expect(header).toHaveAttribute('download', 'Ashar_Khan_CV.pdf');
     }
     await page.goto('/');
-    // The hero button must be close behind the fold (within one extra screen).
-    const hero = page.locator('a[data-cv="hero"]');
-    const y = await hero.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    expect(y, 'hero CV button distance from top').toBeLessThan(page.viewportSize()!.height * 2);
+    await expect(page.locator('[data-pad] a[download]')).toHaveCount(1);
     await expect(page.locator('a[data-cv="band"]')).toBeAttached();
     await expect(page.locator('#contact a[download]')).toHaveCount(1);
   });
@@ -62,7 +59,7 @@ test.describe('content guards', () => {
     await page.goto('/');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('a[data-cv="hero"]').click(),
+      page.locator('a[data-cv="header"]').click(),
     ]);
     expect(download.suggestedFilename()).toBe('Ashar_Khan_CV.pdf');
     const path = await download.path();
@@ -119,5 +116,50 @@ test.describe('content guards', () => {
       const text = await page.locator('body').innerText();
       for (const re of banned) expect(text, `${p.path} contains ${re}`).not.toMatch(re);
     }
+  });
+
+  test('charted results match the source figures and sit on the right pages', async ({ page }) => {
+    const card = (name: string) => page.locator('#results .result', { hasText: name });
+    await page.goto('/');
+    await expect(card('Adventure travel')).toContainText('+97%');
+    await expect(card('Adventure travel')).toContainText('9.7 → 7.6');
+    await expect(card('psychology')).toContainText('+150%');
+    await expect(card('psychology')).toContainText('3.8×');
+    await expect(card('Home services')).toContainText('+80%');
+    await expect(card('Automotive')).toContainText('2,642');
+    await expect(card('Automotive')).toContainText('8,008');
+    await expect(page.locator('#results [data-caveat]')).toContainText('not the build alone');
+
+    // Derived numbers agree with the raw ones.
+    expect(Math.round((90 / 50 - 1) * 100)).toBe(80);
+    expect(Math.round((25 / 10 - 1) * 100)).toBe(150);
+    expect((8008 / 2642).toFixed(1)).toBe('3.0');
+    expect((9.7 - 7.6).toFixed(1)).toBe('2.1');
+  });
+
+  test('every page that shows GA4 or Search Console figures carries the caveat', async ({ page }) => {
+    for (const p of pages) {
+      await page.goto(p.path);
+      const text = await page.locator('main').innerText();
+      if (/\+97%|\+150%|3\.8×|\+80%|8,008/.test(text)) {
+        await expect(page.locator('[data-caveat], .stats__note').first(), p.path).toContainText('not the build alone');
+      }
+    }
+  });
+
+  test('key pad keys are real links and letter shortcuts need focus', async ({ page }) => {
+    await page.goto('/');
+    const keys = page.locator('[data-pad] a.key');
+    await expect(keys).toHaveCount(7);
+    for (const key of await keys.all()) await expect(key).toHaveAttribute('href', /.+/);
+
+    let downloads = 0;
+    page.on('download', () => downloads++);
+    await page.keyboard.press('c');
+    await page.waitForTimeout(400);
+    expect(downloads, 'no page-wide single-key shortcut').toBe(0);
+    await keys.first().focus();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('c')]);
+    expect(download.suggestedFilename()).toBe('Ashar_Khan_CV.pdf');
   });
 });

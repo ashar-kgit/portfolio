@@ -355,7 +355,7 @@ export const caseStudies = [
     ),
     approach: pt(
       li('Case studies are modelled in **Sanity** with Portable Text bodies. Without a Sanity project the build falls back to seeded content of the same shape, which also exports as NDJSON for import.'),
-      li('A fully static **Astro** build: no client framework, self-hosted subset fonts, one small inline script.'),
+      li('A fully static **Astro** build: no client framework, self-hosted subset fonts, and a few small inline scripts for the key pad, counters and time-zone chart.'),
       li('Built with **Claude Code** using the same plan-first, gated workflow as client work.'),
     ),
     verification: pt(

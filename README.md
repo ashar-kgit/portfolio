@@ -4,7 +4,7 @@
 
 Personal portfolio for front-end / agentic development roles. Built to prove the skills it describes:
 
-- **Astro 7** static site with no client framework, self-hosted subset fonts and one small inline script.
+- **Astro 7** static site with no client framework, self-hosted subset fonts and a few small inline scripts.
 - **Sanity CMS** content model (case studies with Portable Text bodies, experience, site settings) in [`studio/`](studio/).
 - **Quality gates** that run locally and in GitHub Actions:
   - **Playwright visual diffs** at 375 / 768 / 1280 px for every page
@@ -69,6 +69,14 @@ lighthouserc.cjs          Lighthouse CI config and 0.95 assertions
 .github/workflows/        quality-gates.yml
 public/cv/                Downloadable CV (PDF); buttons in the header, hero, a band and contact
 ```
+
+## Design
+
+Black with royal-navy light (`#00227C`), a lime accent (`#D7F75B`) and white text. Tokens are in `src/styles/global.css`; fonts are Bricolage Grotesque, Onest and Martian Mono.
+
+- `MacroPad.astro`: the 3D key pad in the hero (CSS 3D, a little script for tilt, key clicks synthesised with Web Audio, sound toggle). Letter shortcuts work only while the pad has focus.
+- `Figure.astro` and `Results.astro`: charts are static HTML and CSS. Every value is real text. Figures with `ga: true` come from GA4 / Search Console and must be shown with the "not the build alone" caveat (a test checks this).
+- Motion (marquee, reveals, counters, tilt) is off under `prefers-reduced-motion`; hover glows, it never lifts.
 
 ## Content: seed or Sanity
 

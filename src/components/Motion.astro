@@ -20,10 +20,15 @@
         e.target.classList.add('is-in');
       }
     }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
-      // Only hide what is still below the fold, so nothing on screen blinks.
-      if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal'); io.observe(el); }
+    // The observer's first callback reports what is already on screen, without forcing layout.
+    const first = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        first.unobserve(e.target);
+        // Only hide what is still below the fold, so nothing on screen blinks.
+        if (!e.isIntersecting) { e.target.classList.add('reveal'); io.observe(e.target); }
+      }
     });
+    document.querySelectorAll('[data-reveal]').forEach((el) => first.observe(el));
     document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
   })();
 </script>
