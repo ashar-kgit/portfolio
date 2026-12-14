@@ -61,7 +61,7 @@ export const experience = [
     org: 'UK digital marketing agency',
     mode: 'Full-time, remote',
     summary:
-      'Custom-coded client sites, WordPress migrations and delivery end to end.',
+      '11 custom-coded client sites, WordPress migrations and delivery end to end.',
   },
   {
     _id: 'exp-ai-saas',
@@ -73,7 +73,7 @@ export const experience = [
     orgConfirmedName: 'GroundAI (Gro)',
     mode: 'Contract, remote',
     summary:
-      'Design team member on a launch ranked #2 Product of the Day on Product Hunt.',
+      'Design lead on a launch ranked #2 Product of the Day on Product Hunt.',
   },
   {
     _id: 'exp-earlier',
