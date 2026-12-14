@@ -1,57 +1,90 @@
 ---
-import Figure from './Figure.astro';
-import type { CaseStudy, ResultEntry } from '../lib/types';
+// One card per project: a single headline number, one simple before/after, and short supporting
+// lines. The detail lives on the case pages.
+import type { CaseStudy, Figure, ResultEntry } from '../lib/types';
 interface Props { cases: CaseStudy[]; results: ResultEntry[] }
 const { cases, results } = Astro.props;
 
-const groups = [
+const short = (p?: string) => p?.replace(/ 20\d\d/g, '') ?? '';
+const span = (f: Figure) => {
+  const [a, b] = f.fromLabel && f.toLabel ? [f.fromLabel, f.toLabel] : (f.period ?? '').split(' → ');
+  // Same month a year apart reads as "Nov to Nov" without the years.
+  return short(a) === short(b) ? 'Year on year' : `${short(a)} to ${short(b)}`;
+};
+const cards = [
   ...cases
-    .map((c) => ({ title: c.sector, summary: c.title, href: `/work/${c.slug.current}/`, figures: (c.figures ?? []).filter((f) => f.ga) }))
-    .filter((g) => g.figures.length),
-  ...results.map((r) => ({ title: r.sector, summary: r.summary, href: undefined, figures: r.figures })),
+    .map((c) => ({ title: c.sector, href: `/work/${c.slug.current}/`, figures: (c.figures ?? []).filter((f) => f.ga) }))
+    .filter((c) => c.figures.length),
+  ...results.map((r) => ({ title: r.sector, href: undefined, figures: r.figures })),
 ];
+const fmt = (n: number) => n.toLocaleString('en-GB');
 ---
 <section id="results" class="section results" aria-labelledby="results-title">
   <div class="wrap">
     <div class="section-head">
       <p class="label">// 02 Results</p>
       <h2 id="results-title" class="display">In numbers</h2>
-      <p class="aside">Each block is one project over the period shown.</p>
     </div>
 
-    <div class="results__groups">
-      {groups.map((g) => (
-        <article class="group" data-reveal data-size={g.figures.length}>
-          <header class="group__head">
-            <h3 class="group__title">{g.title}</h3>
-            <p class="group__summary">{g.summary}</p>
-            {g.href && <a class="group__link" href={g.href}>Read the case <span class="sr-only">for {g.title}</span> →</a>}
-          </header>
-          <div class="group__figures">
-            {g.figures.map((f) => <Figure f={f} />)}
-          </div>
-        </article>
-      ))}
-    </div>
+    <ul role="list" class="results__grid">
+      {cards.map((card) => {
+        const [main, ...more] = card.figures;
+        const peak = Math.max(main.from ?? 0, main.to ?? 0) || 1;
+        return (
+          <li class="result" data-reveal>
+            <h3 class="result__title">{card.title}</h3>
+            <p class="result__value">{main.display}</p>
+            <p class="result__label">{main.label}</p>
 
-    <p class="results__caveat" data-caveat>Figures come from GA4 and Search Console. They reflect all the marketing work on each site, not the build alone; figures marked as calculated are derived from those numbers.</p>
+            {main.kind === 'compare' && (
+              <div class="result__bars">
+                {([[main.fromLabel, main.from!, 'was'], [main.toLabel, main.to!, 'now']] as const).map(([label, v, tone]) => (
+                  <div class="result__bar">
+                    <span class="result__when">{label}</span>
+                    <span class="result__track" aria-hidden="true"><span class={`result__fill result__fill--${tone}`} style={`width:${(v / peak) * 100}%`}></span></span>
+                    <span class="result__n">{!main.indexed && fmt(v)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {more.length > 0 && (
+              <ul role="list" class="result__more">
+                {more.map((f) => (
+                  <li><strong>{f.display}</strong><span>{f.label.replace(', every month', '').replace('Average Google position', 'Google position')}</span><em>{span(f)}</em></li>
+                ))}
+              </ul>
+            )}
+
+            {card.href && <a class="result__link" href={card.href}>Read the case <span class="sr-only">for {card.title}</span> →</a>}
+          </li>
+        );
+      })}
+    </ul>
+
+    <p class="results__caveat" data-caveat>GA4 and Search Console figures, one project each. They reflect all marketing work on the site, not the build alone. Where only a percentage is known, bar lengths show the relative change.</p>
   </div>
 </section>
 
 <style>
-  .results__groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .group { display: grid; gap: 1.25rem; align-content: start; min-width: 0; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); }
-  .group__head { display: grid; gap: 0.5rem; justify-items: start; align-content: start; }
-  .group__title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
-  .group__summary { color: var(--ink-soft); font-size: 0.95rem; max-width: 40rem; }
-  .group__link { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-text); padding-block: 0.3rem; }
-  .group__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-  @media (min-width: 62rem) {
-    .results__groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .group[data-size='3'], .group[data-size='4'] { grid-column: 1 / -1; grid-template-columns: 17rem minmax(0, 1fr); }
-    .group__figures { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-    .group[data-size='1'] .group__figures, .group[data-size='2'] .group__figures { grid-template-columns: minmax(0, 1fr); }
-    .group[data-size='1'], .group[data-size='2'] { grid-template-rows: 8.5rem auto; }
-  }
+  .results__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 0; }
+  .result { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.3s, box-shadow 0.3s; }
+  .result:hover { border-color: var(--accent-text); box-shadow: 0 0 30px -12px rgb(215 247 91 / 0.55); }
+  .result__title { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+  .result__value { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 2.2rem + 2.4vw, 4.5rem); line-height: 1; color: var(--accent-text); margin-top: 0.75rem; }
+  .result__label { font-size: 1.05rem; }
+  .result__bars { display: grid; gap: 0.5rem; margin-top: 1rem; }
+  .result__bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.6rem; font-size: 0.78rem; color: var(--ink-soft); }
+  .result__track { height: 0.55rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .result__fill { display: block; height: 100%; border-radius: 99px; }
+  .result__fill--was { background: var(--ink-soft); }
+  .result__fill--now { background: var(--accent-text); }
+  .result__n { font-family: var(--font-mono); font-size: 0.7rem; text-align: right; color: var(--ink); }
+  .result__more { display: grid; gap: 0; margin: 1.25rem 0 0; }
+  .result__more li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding-block: 0.6rem; border-top: 1px solid var(--line); }
+  .result__more strong { font-family: var(--font-display); font-size: 1.15rem; white-space: nowrap; }
+  .result__more span { font-size: 0.85rem; color: var(--ink-soft); }
+  .result__more em { font-family: var(--font-mono); font-size: 0.6rem; font-style: normal; color: var(--ink-soft); }
+  .result__link { margin-top: auto; padding-top: 1rem; align-self: start; font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-text); }
   .results__caveat { margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-soft); max-width: 48rem; }
 </style>

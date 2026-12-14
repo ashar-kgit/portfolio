@@ -161,10 +161,10 @@ a:hover { text-decoration-thickness: 2px; }
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
+  transition: box-shadow 0.25s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .btn { border-radius: 99px; }
-.btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -8px rgb(215 247 91 / 0.55); }
+.btn:hover { box-shadow: 0 0 22px -4px rgb(215 247 91 / 0.55); }
 .btn--ghost { --bg: transparent; --fg: var(--ink); border-color: var(--line-strong); }
 .btn--mark { --bg: var(--mark); --fg: var(--on-mark); border-color: var(--mark); font-weight: 700; }
 .btn--mark:hover { --bg: var(--mark-deep); }

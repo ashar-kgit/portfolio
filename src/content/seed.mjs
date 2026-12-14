@@ -37,7 +37,7 @@ export const siteSettings = {
   name: 'Ashar Khan',
   headline: 'Front-End Developer | Astro, React & Next.js | Sanity CMS | Agentic Development',
   intro:
-    'I build and migrate production websites in Astro, React and Next.js, with Sanity CMS, for UK clients in mortgage, healthcare, travel and trade services. I work with AI coding agents like Claude Code and Cursor, plan first, and treat Playwright, axe-core and Lighthouse as gates, not afterthoughts.',
+    'I build and migrate production websites in Astro, React and Next.js, with Sanity CMS, for clients in trade services. I work with AI coding agents like Claude Code and Cursor, plan first, and treat Playwright, axe-core and Lighthouse as gates, not afterthoughts.',
   location: 'India (IST, UTC+05:30)',
   overlap: ['UK', 'UAE', 'EU', 'AU'],
   availability: 'Open to full-time or contract (B2B or EOR)',

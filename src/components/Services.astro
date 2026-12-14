@@ -1,11 +1,11 @@
 ---
-// What I do: each card is built from skills and work already on the CV.
+// What I do.
 const services = [
-  { n: '01', title: 'Front-end builds', text: 'Fast, responsive sites in Astro, React and Next.js, built from components and measured on Core Web Vitals.', tags: ['Astro', 'React', 'Next.js'] },
-  { n: '02', title: 'CMS and migrations', text: 'Sanity content models and WordPress to Astro migrations that keep URLs, headings and search visibility.', tags: ['Sanity', 'Portable Text', 'Redirects'] },
-  { n: '03', title: 'Agentic development', text: 'Plan-first work with Claude Code and Cursor, with hard review stops. I review what ships.', tags: ['Claude Code', 'Cursor', 'MCP'] },
+  { n: '01', title: 'New websites and rebuilds', text: 'Custom-coded sites in Astro, React and Next.js, built from components and measured on Core Web Vitals.', tags: ['Astro', 'React', 'Next.js'] },
+  { n: '02', title: 'CMS and migration', text: 'Sanity content models and WordPress to Astro migrations that keep URLs, headings and search visibility.', tags: ['Sanity', 'Portable Text', 'Redirects'] },
+  { n: '03', title: 'CRM and custom builds', text: 'Custom CRM and business tools shaped around what the system needs to do.', tags: ['CRM', 'APIs', 'Custom tools'] },
   { n: '04', title: 'Landing pages and CRO', text: 'Conversion-focused pages for paid campaigns, with A/B variants on a shared design-token system.', tags: ['A/B tests', 'Design tokens'] },
-  { n: '05', title: 'Quality gates', text: 'Visual diffs, accessibility and performance checks that run in CI before anything goes live.', tags: ['Playwright', 'axe-core', 'Lighthouse'] },
+  { n: '05', title: 'Web maintenance', text: 'Post-launch fixes, updates and support, with checks that run before anything goes live.', tags: ['Fixes', 'Updates', 'Support'] },
 ];
 ---
 <section class="section services" aria-labelledby="services-title">
@@ -29,8 +29,8 @@ const services = [
 
 <style>
   .services__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 0; }
-  .service { display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.3s, transform 0.3s var(--ease); }
-  .service:hover { border-color: var(--accent-text); transform: translateY(-6px); }
+  .service { display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.3s, box-shadow 0.3s; }
+  .service:hover { border-color: var(--accent-text); box-shadow: 0 0 30px -12px rgb(215 247 91 / 0.55); }
   .service__n { font-family: var(--font-mono); color: var(--accent-text); font-size: 0.75rem; }
   .service__title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; }
   .service__text { color: var(--ink-soft); flex: 1; }

@@ -1,13 +1,10 @@
 ---
 import type { SiteSettings } from '../lib/types';
-import { hasCv, cvSize } from '../lib/content';
 import MacroPad from './MacroPad.astro';
 
 interface Stat { count: number; prefix?: string; suffix?: string; label: string }
 interface Props { settings: SiteSettings; stats: Stat[] }
 const { settings, stats } = Astro.props;
-const cv = hasCv(settings.cvUrl);
-const size = cv ? cvSize(settings.cvUrl) : '';
 const openTo = settings.availability.replace(/^Open to /i, '').replace(/^./, (ch) => ch.toUpperCase());
 const segments = settings.headline.split('|').map((s) => s.trim());
 const [first, ...rest] = settings.name.split(' ');
@@ -22,12 +19,6 @@ const [first, ...rest] = settings.name.split(' ');
       </h1>
       <p class="hero__intro">{settings.intro}</p>
       <div class="hero__ctas">
-        {cv && (
-          <a class="btn btn--mark" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="hero">
-            Download CV <span class="btn__meta">PDF{size && ` · ${size}`}</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          </a>
-        )}
         <a class="btn" href={`mailto:${settings.email}`}>Email me</a>
         <a class="btn btn--ghost" href={settings.linkedin}>LinkedIn</a>
       </div>

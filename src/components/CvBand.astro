@@ -41,9 +41,9 @@ const size = show ? cvSize(settings.cvUrl) : '';
     border: 2px solid var(--mark);
     border-radius: var(--radius-lg);
     text-decoration: none;
-    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    transition: box-shadow 0.3s var(--ease);
   }
-  .cv-band__btn:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -14px rgb(0 6 30 / 0.7); }
+  .cv-band__btn:hover { box-shadow: 0 0 34px -6px rgb(215 247 91 / 0.65); }
   .cv-band__btn:focus-visible { outline-color: var(--ink); }
   .cv-band__btn-label { grid-area: label; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); line-height: 1; white-space: nowrap; }
   .cv-band__btn-meta { grid-area: meta; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-mark); }

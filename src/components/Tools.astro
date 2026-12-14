@@ -61,11 +61,11 @@ const tools: { name: string; icon?: { path: string } }[] = [
   .tools__head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
   .tools__title { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); margin-top: 0.35rem; }
   .tools__pause { min-height: 2.25rem; padding: 0.35rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
-  .tools__viewport { overflow: hidden; }
+  .tools__viewport { overflow: hidden; padding-block: 1rem; margin-block: -1rem; }
   .tools__track { display: flex; width: max-content; }
   .tools__list { display: flex; gap: 1rem; margin: 0; padding-right: 1rem; }
-  .tool { display: grid; justify-items: center; align-content: center; gap: 0.75rem; width: 8rem; height: 8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.25s, transform 0.25s var(--ease), color 0.25s; }
-  .tool:hover { border-color: var(--accent-text); color: var(--accent-text); transform: translateY(-6px); }
+  .tool { display: grid; justify-items: center; align-content: center; gap: 0.75rem; width: 8rem; height: 8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.25s, box-shadow 0.25s, color 0.25s; }
+  .tool:hover { border-color: var(--accent-text); color: var(--accent-text); box-shadow: inset 0 0 26px -10px rgb(215 247 91 / 0.55), 0 0 14px -4px rgb(215 247 91 / 0.35); }
   .tool svg { width: 2.4rem; height: 2.4rem; fill: currentColor; }
   .tool__dot { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; border: 1.5px solid currentColor; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
   .tool__name { font-family: var(--font-mono); font-size: 0.66rem; }
