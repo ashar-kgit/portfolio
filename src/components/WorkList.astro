@@ -86,7 +86,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .case__link:hover .case__summary, .case__link:focus-visible .case__summary { color: var(--on-mark); }
   .case__go { display: none; }
   .case__headline { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
-  .case__headline strong { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--mark); }
+  .case__headline strong { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--accent-text); }
   .case__headline span { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--ink-soft); }
   .case__link:hover .case__headline :is(strong, span), .case__link:focus-visible .case__headline :is(strong, span) { color: var(--on-mark); }
 
@@ -97,6 +97,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .case__headline strong { font-size: 2.6rem; }
     .case__go { grid-column: 4; grid-row: 1; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 1px solid var(--line-strong); border-radius: 50%; align-self: center; transition: transform 0.35s var(--ease), background-color 0.2s; }
     .case__go svg { width: 1.4rem; }
-    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--on-mark); color: var(--mark); }
+    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--on-mark); color: var(--accent-text); }
   }
 </style>

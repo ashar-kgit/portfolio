@@ -153,13 +153,13 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     left: -1.45rem;
     top: 50%;
     width: 1.1rem;
-    border-top: 2px solid var(--mark);
+    border-top: 2px solid var(--accent-text);
   }
-  .pipeline__i { color: var(--mark); font-weight: 700; }
+  .pipeline__i { color: var(--accent-text); font-weight: 700; }
   @media (max-width: 40rem) {
     .pipeline__steps { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
     .pipeline__steps li + li { margin-left: 0; }
-    .pipeline__steps li + li::before { left: 1.2rem; top: -0.9rem; width: 0; height: 0.9rem; border-top: 0; border-left: 2px solid var(--mark); }
+    .pipeline__steps li + li::before { left: 1.2rem; top: -0.9rem; width: 0; height: 0.9rem; border-top: 0; border-left: 2px solid var(--accent-text); }
   }
 
   /* Seven or more steps: equal columns with the number on top, so the diagram stays on one line. */

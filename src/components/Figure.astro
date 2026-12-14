@@ -81,7 +81,7 @@ const RING = 2 * Math.PI * 26;
     border-radius: var(--radius-lg);
   }
   .fig__label { font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.5; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
-  .fig__value { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 1.6rem + 1.6vw, 3rem); line-height: 1; color: var(--mark); white-space: nowrap; }
+  .fig__value { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 1.6rem + 1.6vw, 3rem); line-height: 1; color: var(--accent-text); white-space: nowrap; }
   .fig__note { font-size: 0.82rem; line-height: 1.4; color: var(--ink-soft); }
 
   .fig__bars { display: grid; gap: 0.6rem; margin-top: auto; }
@@ -91,22 +91,22 @@ const RING = 2 * Math.PI * 26;
   .fig__track { grid-area: track; display: block; height: 0.6rem; border-radius: 99px; background: var(--line); overflow: hidden; }
   .fig__fill { display: block; height: 100%; border-radius: 99px; transform-origin: left; }
   .fig__fill--was { background: var(--ink-soft); }
-  .fig__fill--now { background: var(--mark); }
+  .fig__fill--now { background: var(--accent-text); }
 
   .fig__scale, .fig__limit { display: grid; gap: 0.55rem; margin-top: auto; padding-top: 0.5rem; }
   .fig__rail { position: relative; display: block; height: 0.5rem; margin-inline: 0.4rem; border-radius: 99px; background: var(--line); }
   .fig__span, .fig__band { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
-  .fig__span { background: color-mix(in srgb, var(--mark) 45%, transparent); }
-  .fig__band { background: var(--mark); }
+  .fig__span { background: color-mix(in srgb, var(--accent-text) 45%, transparent); }
+  .fig__band { background: var(--accent-text); }
   .fig__dot { position: absolute; top: 50%; width: 0.9rem; height: 0.9rem; border-radius: 50%; transform: translate(-50%, -50%); }
   .fig__dot--was { background: var(--ink-soft); }
-  .fig__dot--now { background: var(--mark); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mark) 25%, transparent); }
+  .fig__dot--now { background: var(--accent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-text) 25%, transparent); }
   .fig__ticks { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-soft); }
 
   .fig__ring { width: 5.5rem; height: 5.5rem; margin-top: auto; transform: rotate(-90deg); }
   .fig__ring-track, .fig__ring-fill { fill: none; stroke-width: 7; }
   .fig__ring-track { stroke: var(--line); }
-  .fig__ring-fill { stroke: var(--mark); stroke-linecap: round; }
+  .fig__ring-fill { stroke: var(--accent-text); stroke-linecap: round; }
 
   /* Bars grow as they scroll into view, where the browser supports it. */
   @media (prefers-reduced-motion: no-preference) {
