@@ -80,7 +80,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
         <figcaption id={`pipe-${c._id}`} class="label">How it fits together</figcaption>
         <ol role="list" class:list={['pipeline__steps', { 'pipeline__steps--long': c.pipeline.length > 6 }]}>
           {c.pipeline.map((step, i) => (
-            <li><span class="pipeline__i" aria-hidden="true">{pad(i + 1)}</span>{step}</li>
+            <li data-on style={`--s:${i}`}><span class="pipeline__i" aria-hidden="true">{pad(i + 1)}</span>{step}</li>
           ))}
         </ol>
       </div>
@@ -107,7 +107,7 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
               <span class="label" aria-hidden="true">{pad(i + 1)}</span>
               {s.title}
             </h2>
-            <div class="prose"><PortableText value={s.body!} /></div>
+            <div class="prose" data-on><PortableText value={s.body!} /></div>
             {s.id === 'outcome' && metrics.length > 0 && (
               <dl class="metrics">
                 {metrics.map((m) => (
@@ -201,6 +201,21 @@ const metrics = (c.metrics ?? []).filter((m) => showTodos || !isTodo(m.value));
     }
     .pipeline__steps--long li + li { margin-left: 0; }
     .pipeline__steps--long li + li::before { left: -0.9rem; width: 0.9rem; }
+  }
+
+  /* Steps rise and sharpen one after another (motion on only; the shared reveal rules do the rest). */
+  html.fx .pipeline__steps li[data-on] { transition-delay: calc(var(--s, 0) * 90ms); }
+
+  /* Phones: a swipeable contents row, tighter number tiles, and each section title pins while its text scrolls under it. */
+  @media (max-width: 63.99rem) {
+    .case-body { gap: 1.5rem; padding-top: 1.5rem; }
+    .case-side { gap: 1.25rem; }
+    .toc ol { display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 0.4rem; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    .toc li { flex: none; scroll-snap-align: start; }
+    .toc a { padding: 0.5rem 0.85rem; border: 1px solid var(--line-strong); border-radius: 99px; white-space: nowrap; font-size: 0.7rem; text-decoration: none; }
+    .numbers__grid { gap: 0.6rem; }
+    html.fx .case-section__title { position: sticky; top: 4.9rem; z-index: 2; background: var(--paper); padding-top: 0.6rem; font-size: 1.5rem; }
+    .case-main { gap: 2rem; }
   }
 
   .numbers { padding-bottom: clamp(2rem, 4vw, 3rem); }

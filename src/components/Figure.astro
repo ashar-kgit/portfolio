@@ -13,7 +13,7 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
 const peak = Math.max(f.from ?? 0, f.to ?? 0) || 1;
 const RING = 2 * Math.PI * 26;
 ---
-<figure class={`fig fig--${f.kind}`} data-figure={f.kind}>
+<figure class={`fig fig--${f.kind}`} data-figure={f.kind} data-on>
   <figcaption class="fig__label">{f.label}</figcaption>
   <p class="fig__value">{f.display}</p>
 

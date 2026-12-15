@@ -253,7 +253,8 @@ html.fx :is(.tools, #services, #work, #results, .audit, #experience, .globe, .ov
 html.fx .tools { contain-intrinsic-size: auto 18rem; }
 html.fx #services { contain-intrinsic-size: auto 190rem; }
 html.fx #work { contain-intrinsic-size: auto 240rem; }
-html.fx #results { contain-intrinsic-size: auto 150rem; }
+html.fx #results { contain-intrinsic-size: auto 105rem; }
+@media (min-width: 64rem) { html.fx #results { contain-intrinsic-size: auto 150rem; } }
 html.fx .audit { contain-intrinsic-size: auto 60rem; }
 html.fx #experience { contain-intrinsic-size: auto 70rem; }
 html.fx .globe { contain-intrinsic-size: auto 40rem; }

@@ -9,7 +9,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // Cases without a headline figure get an honest stand-in from the case file itself.
 const stand: Record<string, { value?: string; label: string; chips?: string[]; flow?: string[] }> = {
   'mortgage-broker-lead-generation': { value: '7.5 mo', label: 'part-time delivery', chips: ['~21 pull requests'] },
-  'meta-ads-creative-studio': { label: 'One brief in, ads and a design brief out', flow: ['Brief', 'Copy variants', 'Design brief'] },
   'this-portfolio': { value: '3', label: 'automated gates on every push', chips: ['Playwright', 'axe-core', 'Lighthouse'] },
 };
 const metric = (c: CaseStudy) => {
@@ -159,14 +158,37 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
     .case__metric { min-height: 0; }
   }
 
+  /* Phones: a compact card (title, sector, number, link) so each one fits the screen and can stack. */
+  @media (max-width: 61.99rem) {
+    .case__index, .case__facts > div:nth-child(n+2) { display: none; }
+    .case__info { gap: 1rem; padding: 1.1rem 1.25rem 0.9rem; }
+    .case__top { justify-content: flex-end; }
+    .case__main { gap: 0.6rem; }
+    .case__title { font-size: 1.5rem; max-width: none; }
+    .case__facts > div { padding-block: 0.5rem; }
+    .case__read { padding: 0.7rem 0; }
+    .case__metric { min-height: 0; padding: 1.1rem 1.25rem 1.4rem; gap: 0.5rem; }
+    .case__value { font-size: clamp(3.6rem, 2rem + 12vw, 5.5rem); }
+    .case__bars, .case__ticks { margin-top: 0.6rem; }
+    .case__chips { margin-top: 0.4rem; }
+  }
+
   /* Stacking only while motion is on, and only where a card fits the screen. */
-  @media (min-width: 62rem) and (min-height: 44rem) {
-    html.fx .work__stack { gap: 14vh; }
+  @media (min-height: 38rem) {
+    html.fx .work__stack { gap: 10vh; }
     html.fx .case {
       position: sticky;
-      top: calc(6.25rem + var(--i) * 0.9rem);
+      top: calc(5.5rem + var(--i) * 0.7rem);
       transform: scale(calc(1 - var(--cover, 0) * 0.05));
       filter: brightness(calc(1 - var(--cover, 0) * 0.5));
     }
+  }
+  @media (min-width: 62rem) and (min-height: 44rem) {
+    html.fx .work__stack { gap: 14vh; }
+    html.fx .case { top: calc(6.25rem + var(--i) * 0.9rem); }
+  }
+  @media (min-width: 62rem) and (max-height: 43.99rem) {
+    html.fx .case { position: static; transform: none; filter: none; }
+    html.fx .work__stack { gap: 2rem; }
   }
 </style>

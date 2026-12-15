@@ -135,7 +135,7 @@ Visual diffs are not run against live (baselines are per-platform local/CI rende
 
 Run `npm run todos` for the live list. Currently:
 
-- **Case study metrics** (hidden on the live site until filled): documents migrated, Lighthouse before/after, URLs preserved/redirected (travel migration); pages/variants shipped and any shareable test result (landing pages); the human review step and any measured time saved (Meta Ads Creative Studio).
+- **Case study metrics** (hidden on the live site until filled): documents migrated, Lighthouse before/after, URLs preserved/redirected (travel migration); pages/variants shipped and any shareable test result (landing pages);.
 - **GroundAI**: named (Ashar confirmed 2026-12-05). The experience entry reads "GroundAI (Gro)" with the #2 Product of the Day launch; `showGroundAI` is `true` in the seed and should be switched on in Sanity after the import. A content test checks it stays named.
 - **CV PDF**: published at `public/cv/Ashar_Khan_CV.pdf` (Ashar's go-ahead, 6 Dec 2026). It includes his phone number and names his employer, so it is public in this repo and on the site. To change it, replace the file and push; to take it down, delete the file (the CV buttons disappear on their own) and, since git keeps history, ask for a history rewrite if the old PDF must be purged.
 - **Anonymisation guard terms**: client/agency names are never committed. Locally they live in the untracked `.anon-banned.txt` (one per line); in CI add a repo secret `ANON_BANNED_TERMS` (comma-separated), otherwise that one test is skipped there. For the Studio, put them in `SANITY_STUDIO_BANNED_TERMS` in `studio/.env`.

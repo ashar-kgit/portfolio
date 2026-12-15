@@ -41,6 +41,11 @@
       "source": "/work/mortgage-healthcare-landing-pages/",
       "destination": "/work/mortgage-broker-lead-generation/",
       "permanent": true
+    },
+    {
+      "source": "/work/meta-ads-creative-studio/",
+      "destination": "/#work",
+      "permanent": false
     }
   ]
 }
