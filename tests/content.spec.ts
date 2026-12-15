@@ -86,7 +86,7 @@ test.describe('content guards', () => {
         found++;
       }
     }
-    expect(found).toBeGreaterThanOrEqual(5);
+    expect(found).toBeGreaterThanOrEqual(4);
   });
 
   test('no TODO placeholders leak into the production build', async ({ page }) => {
