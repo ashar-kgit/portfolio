@@ -1,6 +1,6 @@
 ---
-// One card per project: a single headline number, one simple before/after, and short supporting
-// lines. The detail lives on the case pages.
+// Results as a sticky heading beside giant numbers that count up and whose bars draw as you scroll.
+// Same figures, same caveat as before.
 import type { CaseStudy, Figure, ResultEntry } from '../lib/types';
 interface Props { cases: CaseStudy[]; results: ResultEntry[] }
 const { cases, results } = Astro.props;
@@ -8,32 +8,35 @@ const { cases, results } = Astro.props;
 const short = (p?: string) => p?.replace(/ 20\d\d/g, '') ?? '';
 const span = (f: Figure) => {
   const [a, b] = f.fromLabel && f.toLabel ? [f.fromLabel, f.toLabel] : (f.period ?? '').split(' → ');
-  // Same month a year apart reads as "Nov to Nov" without the years.
   return short(a) === short(b) ? 'Year on year' : `${short(a)} to ${short(b)}`;
 };
 const cards = [
   ...cases
     .map((c) => ({ title: c.sector, href: `/work/${c.slug.current}/`, figures: (c.figures ?? []).filter((f) => f.ga) }))
     .filter((c) => c.figures.length),
-  ...results.map((r) => ({ title: r.sector, href: undefined, figures: r.figures })),
+  ...results.map((r) => ({ title: r.sector, href: undefined as string | undefined, figures: r.figures })),
 ];
 const fmt = (n: number) => n.toLocaleString('en-GB');
 ---
-<section id="results" class="section results" aria-labelledby="results-title">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="label">// 02 Results</p>
-      <h2 id="results-title" class="display">In numbers</h2>
+<section id="results" class="section rs" aria-labelledby="results-title">
+  <div class="wrap rs__grid">
+    <div class="rs__side">
+      <div class="section-head">
+        <p class="label">// Results</p>
+        <h2 id="results-title" class="display">In numbers</h2>
+        <p class="aside">Real client figures, one headline number each.</p>
+      </div>
+      <p class="rs__caveat" data-caveat>GA4 and Search Console figures. They reflect all marketing work, not the build alone.</p>
     </div>
 
-    <ul role="list" class="results__grid">
-      {cards.map((card) => {
+    <ul role="list" class="rs__list">
+      {cards.map((card, i) => {
         const [main, ...more] = card.figures;
         const peak = Math.max(main.from ?? 0, main.to ?? 0) || 1;
         return (
-          <li class="result" data-reveal>
-            <h3 class="result__title">{card.title}</h3>
-            <p class="result__value">{main.display}</p>
+          <li class="result" data-on>
+            <p class="result__title"><span class="rs__idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {card.title}</p>
+            <p class="result__value" data-num>{main.display}</p>
             <p class="result__label">{main.label}</p>
 
             {main.kind === 'compare' && (
@@ -61,30 +64,45 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
         );
       })}
     </ul>
-
-    <p class="results__caveat" data-caveat>GA4 and Search Console figures. They reflect all marketing work, not the build alone.</p>
   </div>
 </section>
 
 <style>
-  .results__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 0; }
-  .result { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.3s, box-shadow 0.3s; }
-  .result:hover { border-color: var(--accent-text); box-shadow: 0 0 30px -12px rgb(96 135 255 / 0.55); }
-  .result__title { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
-  .result__value { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 2.2rem + 2.4vw, 4.5rem); line-height: 1; color: var(--accent-text); margin-top: 0.75rem; }
-  .result__label { font-size: 1.05rem; }
-  .result__bars { display: grid; gap: 0.5rem; margin-top: 1rem; }
-  .result__bar { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.6rem; font-size: 0.78rem; color: var(--ink-soft); }
+  .rs__grid { display: grid; gap: 2.5rem; }
+  .rs__side .section-head { margin-bottom: 1.5rem; }
+  .rs__side .section-head h2 { font-size: clamp(3rem, 1.4rem + 6vw, 7.5rem); }
+  .rs__caveat { font-size: 0.85rem; color: var(--ink-soft); max-width: 22rem; }
+  .rs__list { display: grid; gap: 0; margin: 0; }
+  .result { display: grid; gap: 0.5rem; padding: clamp(2rem, 4vw, 3.5rem) 0; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; transition: none; }
+  .result:hover { box-shadow: none; border-color: var(--line-strong); }
+  .result__title { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--ink-soft); display: flex; gap: 0.75rem; }
+  .rs__idx { color: var(--accent-text); }
+  .result__value {
+    font-family: var(--font-display); font-weight: 800; line-height: 0.85; letter-spacing: -0.06em; margin-top: 0.75rem;
+    font-size: clamp(4.5rem, 2rem + 9vw, 10rem);
+    background: linear-gradient(180deg, #ffffff 25%, #6f93ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .result__label { font-size: 1.15rem; }
+  .result__bars { display: grid; gap: 0.6rem; margin-top: 1.25rem; max-width: 30rem; }
+  .result__bar { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 3rem; align-items: center; gap: 0.7rem; font-size: 0.78rem; color: var(--ink-soft); }
   .result__track { height: 0.55rem; border-radius: 99px; background: var(--line); overflow: hidden; }
-  .result__fill { display: block; height: 100%; border-radius: 99px; }
+  .result__fill { display: block; height: 100%; border-radius: 99px; transition: width 1.3s var(--ease) 0.2s; }
   .result__fill--was { background: var(--ink-soft); }
-  .result__fill--now { background: var(--accent-text); }
+  .result__fill--now { background: var(--accent-text); box-shadow: 0 0 14px rgb(96 135 255 / 0.6); }
   .result__n { font-family: var(--font-mono); font-size: 0.7rem; text-align: right; color: var(--ink); }
-  .result__more { display: grid; gap: 0; margin: 1.25rem 0 0; }
-  .result__more li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; padding-block: 0.6rem; border-top: 1px solid var(--line); }
-  .result__more strong { font-family: var(--font-display); font-size: 1.15rem; white-space: nowrap; }
-  .result__more span { font-size: 0.85rem; color: var(--ink-soft); }
-  .result__more em { font-family: var(--font-mono); font-size: 0.6rem; font-style: normal; color: var(--ink-soft); }
-  .result__link { margin-top: auto; padding-top: 1rem; align-self: start; font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-text); }
-  .results__caveat { margin-top: 1.5rem; font-size: 0.85rem; color: var(--ink-soft); max-width: 48rem; }
+  .result__more { display: grid; gap: 0; margin: 1.5rem 0 0; max-width: 34rem; }
+  .result__more li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline; padding-block: 0.65rem; border-top: 1px solid var(--line); }
+  .result__more strong { font-family: var(--font-display); font-size: 1.3rem; white-space: nowrap; }
+  .result__more span { font-size: 0.9rem; color: var(--ink-soft); }
+  .result__more em { font-family: var(--font-mono); font-size: 0.62rem; font-style: normal; color: var(--ink-soft); }
+  .result__link { margin-top: 1rem; justify-self: start; font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; color: var(--accent-text); }
+
+  @media (min-width: 64rem) {
+    .rs__grid { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+    .rs__side { position: sticky; top: 8rem; }
+    .result:first-child { border-top: 0; padding-top: 0; }
+  }
+  /* Bars start empty and fill when the card arrives. */
+  html.fx .result:not(.is-on) .result__fill { width: 0 !important; }
 </style>

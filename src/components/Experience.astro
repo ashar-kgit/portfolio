@@ -1,0 +1,53 @@
+---
+// Experience as a vertical timeline: a line fills as you scroll, and the row nearest the middle of the
+// screen lights up.
+import type { Experience, SiteSettings } from '../lib/types';
+interface Props { settings: SiteSettings; experience: Experience[] }
+const { settings, experience } = Astro.props;
+const orgName = (e: Experience) => (settings.showGroundAI && e.orgConfirmedName ? e.orgConfirmedName : e.org);
+---
+<section id="experience" class="section xp" aria-labelledby="experience-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">// Experience</p>
+      <h2 id="experience-title" class="display">Experience</h2>
+      <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web.</p>
+    </div>
+
+    <ol role="list" class="ledger xp__list" data-line>
+      {experience.map((e) => (
+        <li class="ledger__row xp__row" data-active>
+          <p class="xp__period">{e.period}</p>
+          <div class="ledger__main">
+            <h3 class="ledger__role">{e.role}</h3>
+            <p class="ledger__org">{orgName(e)} <span aria-hidden="true">·</span> {e.mode}</p>
+            <p class="ledger__summary">{e.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .xp__list { position: relative; margin: 0; padding-left: 1.75rem; border: 0; }
+  /* The track and the glowing fill. */
+  .xp__list::before, .xp__list::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; border-radius: 2px; }
+  .xp__list::before { bottom: 0; background: var(--line-strong); }
+  .xp__list::after { height: 100%; background: linear-gradient(180deg, #8fadff, #4068ff); box-shadow: 0 0 14px rgb(96 135 255 / 0.8); transform-origin: top; transform: scaleY(1); }
+  .xp__row { position: relative; display: grid; gap: 0.5rem 2rem; padding-block: clamp(1.75rem, 4vw, 3rem); border: 0; }
+  .xp__row::before { content: ''; position: absolute; left: -1.75rem; top: clamp(2.35rem, 4.6vw, 3.55rem); width: 0.8rem; height: 0.8rem; margin-left: calc(-0.4rem + 1px); border-radius: 50%; background: var(--paper); border: 2px solid var(--accent-text); transition: background 0.3s, box-shadow 0.3s; }
+  .xp__period { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1rem + 2.4vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; color: var(--accent-text); }
+  .ledger__main { display: grid; gap: 0.4rem; }
+  .ledger__role { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 0.9rem + 1.3vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .ledger__org { font-style: italic; }
+  .ledger__summary { color: var(--ink-soft); max-width: 40rem; }
+  @media (min-width: 56rem) { .xp__row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; } }
+
+  /* Motion on: the line fills with scroll, rows dim until they reach the middle. */
+  html.fx .xp__list::after { transform: scaleY(var(--tp, 0)); }
+  html.fx .xp__row { opacity: 0.35; transition: opacity 0.5s var(--ease); }
+  html.fx .xp__row.is-active { opacity: 1; }
+  html.fx .xp__row::before { background: var(--paper); }
+  html.fx .xp__row.is-active::before { background: var(--accent-text); box-shadow: 0 0 16px rgb(96 135 255 / 0.9); }
+</style>

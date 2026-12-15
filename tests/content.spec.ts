@@ -17,12 +17,10 @@ function bannedTerms(): RegExp[] {
 test.describe('content guards', () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'viewport-independent: run once'));
 
-  test('hero carries the exact headline and availability', async ({ page }) => {
+  test('hero carries the exact headline, and the page says where he works from', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText(
-      'Front-End Developer | Astro, React & Next.js | Sanity CMS | Agentic Development',
-    );
-    await expect(page.getByText('India (IST, UTC+05:30)').first()).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Designed to convert. Built to rank.');
+    await expect(page.getByText(/remote from India/).first()).toBeVisible();
     await expect(page.getByText(/full-time or contract \(B2B or EOR\)/i).first()).toBeVisible();
   });
 

@@ -1,4 +1,5 @@
 ---
+// Pre-footer CV call: one slim, header-style bar.
 import type { SiteSettings } from '../lib/types';
 import { hasCv, cvSize } from '../lib/content';
 interface Props { settings: SiteSettings }
@@ -7,46 +8,38 @@ const show = hasCv(settings.cvUrl);
 const size = show ? cvSize(settings.cvUrl) : '';
 ---
 {show && (
-  <section class="cv-band" aria-labelledby="cv-title">
-    <div class="wrap cv-band__inner">
-      <div class="cv-band__copy">
-        <p class="label cv-band__kicker">Short on time?</p>
-        <h2 id="cv-title" class="display cv-band__title">Get the CV</h2>
-        <p class="cv-band__text">Two pages: experience, projects and skills.</p>
-      </div>
-      <a class="cv-band__btn" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="band">
-        <span class="cv-band__btn-label">Download CV</span>
-        <span class="cv-band__btn-meta">PDF{size && ` · ${size}`}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+  <section class="cvb" aria-labelledby="cv-title">
+    <div class="cvb__bar" data-on>
+      <svg class="cvb__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <h2 id="cv-title" class="cvb__title">Short on time? <span>Get the two-page CV.</span></h2>
+      <span class="cvb__meta label">PDF{size && ` · ${size}`}</span>
+      <a class="cvb__btn" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="band">
+        Download CV
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </a>
     </div>
   </section>
 )}
 
 <style>
-  .cv-band { background: linear-gradient(115deg, #000a30, var(--navy) 55%, #0a38b0); color: var(--ink); padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-  .cv-band__inner { display: grid; gap: 1.75rem; align-items: center; }
-  .cv-band__title { font-size: clamp(2.6rem, 1.4rem + 5vw, 5.5rem); margin-block: 0.35rem 0.75rem; }
-  .cv-band__kicker { color: var(--mark); }
-  .cv-band__text { max-width: 30rem; }
-  .cv-band__btn {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'label icon' 'meta icon';
-    align-items: center;
-    gap: 0.2rem 1.25rem;
-    padding: 1.1rem 1.5rem;
-    background: var(--mark);
-    color: var(--on-mark);
-    border: 2px solid var(--mark);
-    border-radius: var(--radius-lg);
-    text-decoration: none;
-    transition: box-shadow 0.3s var(--ease);
+  .cvb { width: min(100% - 2 * var(--gutter), 74rem); margin: 0 auto clamp(2rem, 4vw, 3.5rem); }
+  .cvb__bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+    min-height: 3.5rem; padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+    border: 1px solid var(--line-strong); border-radius: 99px;
+    background: rgb(5 8 24 / 0.72);
   }
-  .cv-band__btn:hover { box-shadow: 0 0 34px -6px rgb(96 135 255 / 0.65); }
-  .cv-band__btn:focus-visible { outline-color: var(--ink); }
-  .cv-band__btn-label { grid-area: label; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); line-height: 1; white-space: nowrap; }
-  .cv-band__btn-meta { grid-area: meta; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-mark); }
-  .cv-band__btn svg { grid-area: icon; width: clamp(2rem, 1.4rem + 2vw, 3rem); height: auto; color: var(--on-mark); }
-  @media (min-width: 56rem) { .cv-band__inner { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; } }
+  .cvb__icon { width: 1.4rem; height: 1.4rem; color: var(--accent-text); flex: none; }
+  .cvb__title { flex: 1 1 14rem; font-family: var(--font-display); font-weight: 700; font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem); line-height: 1.25; letter-spacing: -0.01em; }
+  .cvb__title span { color: var(--ink-soft); font-weight: 500; }
+  .cvb__meta { margin-left: auto; }
+  .cvb__btn {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.1rem;
+    background: var(--mark); color: var(--on-mark); border-radius: 99px;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; text-decoration: none;
+    transition: box-shadow 0.25s var(--ease);
+  }
+  .cvb__btn svg { width: 0.9rem; height: 0.9rem; }
+  .cvb__btn:hover { box-shadow: 0 0 20px -4px rgb(96 135 255 / 0.65); text-decoration: none; }
+  @media (max-width: 40rem) { .cvb__bar { border-radius: 1.5rem; padding: 0.9rem 1rem; } .cvb__meta { margin-left: 0; } .cvb__btn { width: 100%; justify-content: center; } }
 </style>

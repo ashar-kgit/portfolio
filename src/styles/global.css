@@ -196,3 +196,66 @@ a:hover { text-decoration-thickness: 2px; }
 /* Scroll reveal: only added by script when motion is welcome, so content is never hidden without it. */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }
+
+/* Redesign layer: bold, minimal. Loaded only by BaseV2. Merge into global.css when approved. */
+
+/* Section heads: one huge word, a small label, no rule. */
+.section-head { border-bottom: 0; padding-bottom: 0; margin-bottom: clamp(2.5rem, 6vw, 5rem); gap: 1rem; }
+.section-head h2 { font-size: clamp(3rem, 1.4rem + 8vw, 9rem); font-weight: 800; line-height: 0.88; letter-spacing: -0.05em; }
+.section-head .aside { font-size: 0.95rem; max-width: 30rem; }
+.section { padding-block: clamp(5rem, 11vw, 10rem); }
+
+/* Scroll reveal gets a soft blur as well as a rise. */
+.reveal { filter: blur(10px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), filter 0.8s var(--ease); }
+.reveal.is-in { filter: none; }
+
+/* Quieter cards: no heavy borders, softer corners. */
+.result, .gates { border-radius: 1.4rem; }
+.result { background: linear-gradient(170deg, rgb(10 22 70 / 0.7), rgb(5 8 24 / 0.9)); border-color: var(--line); padding: clamp(1.5rem, 3vw, 2.25rem); }
+.result__value { font-size: clamp(3.5rem, 2.4rem + 3.5vw, 6rem); letter-spacing: -0.04em; }
+
+.ledger { border-top: 0; }
+.ledger__row { border-bottom: 1px solid var(--line); padding-block: 2rem; }
+.ledger__role { font-size: clamp(1.4rem, 1rem + 1.4vw, 2.2rem); letter-spacing: -0.02em; }
+
+.overlap { background: transparent; border-block: 0; }
+.audit__title, .cv-band__title { letter-spacing: -0.04em; }
+
+/* Calm mode: everything shows at once, nothing waits on scroll. */
+html:not(.fx) .reveal { opacity: 1; transform: none; filter: none; }
+
+/* Word-by-word headline rise and fade-up for small items (motion on only). */
+html.fx .w { display: inline-block; overflow: clip; vertical-align: bottom; padding: 0 0.04em 0.14em; margin: 0 -0.04em -0.14em; }
+html.fx .w__i { display: inline-block; transform: translateY(105%); filter: blur(8px); transition: transform 0.95s var(--ease) calc(var(--w, 0) * 70ms), filter 0.95s var(--ease) calc(var(--w, 0) * 70ms); }
+html.fx .is-in .w__i, html.fx .w.is-in .w__i { transform: none; filter: none; }
+html.fx [data-on]:not(.is-on) { opacity: 0; transform: translateY(26px); filter: blur(8px); }
+html.fx [data-on] { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), filter 0.8s var(--ease); }
+
+/* Working-hours chart sits quietly under the globe. */
+.overlap { padding-block: 0 clamp(4rem, 8vw, 7rem); margin-top: -1rem; }
+
+/* Working hours: condensed. Prefixed to beat the component's own scoped rules. */
+body .overlap.overlap { background: transparent; border: 0; padding-block: 0 clamp(3.5rem, 7vw, 6rem); margin-top: 0; }
+body .overlap .wrap { width: min(100% - 2 * var(--gutter), 56rem); }
+body .overlap .overlap__head { margin-bottom: 0.6rem; }
+body .overlap .overlap__chart { padding-bottom: 0.9rem; --name-w: 7rem; --time-w: 7.5rem; }
+body .overlap .overlap__rows { gap: 0.2rem; }
+body .overlap .overlap__track { height: 0.6rem; border: 0; }
+body .overlap .overlap__name { font-size: 0.64rem; }
+body .overlap .overlap__time { font-size: 0.6rem; }
+body .overlap .overlap__axis { height: 0.9rem; }
+body .overlap .overlap__axis span { font-size: 0.54rem; }
+body .overlap .overlap__axis span:nth-child(even) { display: none; }
+.cvb { margin-top: 0; }
+
+/* Skip layout and paint for sections that are far below the screen (motion mode only); they render as they approach. */
+html.fx :is(.tools, #services, #work, #results, .audit, #experience, .globe, .overlap, #contact) { content-visibility: auto; }
+html.fx .tools { contain-intrinsic-size: auto 18rem; }
+html.fx #services { contain-intrinsic-size: auto 190rem; }
+html.fx #work { contain-intrinsic-size: auto 240rem; }
+html.fx #results { contain-intrinsic-size: auto 150rem; }
+html.fx .audit { contain-intrinsic-size: auto 60rem; }
+html.fx #experience { contain-intrinsic-size: auto 70rem; }
+html.fx .globe { contain-intrinsic-size: auto 40rem; }
+html.fx .overlap { contain-intrinsic-size: auto 14rem; }
+html.fx #contact { contain-intrinsic-size: auto 40rem; }

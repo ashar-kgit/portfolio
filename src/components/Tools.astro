@@ -1,6 +1,6 @@
 ---
-// The stack listed on the CV. Logos are from Simple Icons (CC0); the marks belong to their owners.
-// Tools without a logo there show their name only.
+// Two slow rows of muted logo tiles, moving in opposite directions, faded at the edges.
+// Logos are from Simple Icons (CC0); the marks belong to their owners.
 import {
   siAstro, siReact, siNextdotjs, siTypescript, siJavascript, siHtml5, siCss, siSanity, siWordpress,
   siClaude, siAnthropic, siCursor, siGit, siGithub, siNetlify, siVercel, siLighthouse,
@@ -15,69 +15,77 @@ const tools: { name: string; icon?: { path: string } }[] = [
   { name: 'Vercel', icon: siVercel }, { name: 'Playwright' }, { name: 'axe-core' }, { name: 'Lighthouse', icon: siLighthouse },
   { name: 'Photoshop' }, { name: 'Canva' },
 ];
+const rows = [tools, [...tools].reverse()];
+const id = (n: string) => 't-' + n.toLowerCase().replace(/[^a-z0-9]/g, '');
 ---
-<section class="tools" aria-labelledby="tools-title" data-tools>
-  <div class="wrap tools__head">
-    <div>
-      <p class="label">// Tools</p>
-      <h2 id="tools-title" class="display tools__title">My stack</h2>
-    </div>
-    <button type="button" class="tools__pause" data-pause aria-pressed="false" hidden>Pause motion</button>
-  </div>
-  <div class="tools__viewport">
-    <div class="tools__track">
-      {[false, true].map((copy) => (
-        <ul role="list" class="tools__list" aria-hidden={copy ? 'true' : undefined}>
-          {tools.map((t) => (
-            <li class="tool">
-              {t.icon
-                ? <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={t.icon.path} /></svg>
-                : <span class="tool__dot" aria-hidden="true">{t.name.slice(0, 2)}</span>}
-              <span class="tool__name">{t.name}</span>
-            </li>
+<section class="tools" aria-labelledby="tools-title" data-on>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    {tools.filter((t) => t.icon).map((t) => <symbol id={id(t.name)} viewBox="0 0 24 24"><path d={t.icon!.path} /></symbol>)}
+  </svg>
+  <p id="tools-title" class="label tools__label">// Stack</p>
+  <div class="tools__viewport" tabindex="0" role="group" aria-label="Tools I use">
+    {rows.map((row, r) => (
+      <div class={`tools__row tools__row--${r}`} aria-hidden={r ? 'true' : undefined}>
+        <div class="tools__track">
+          {[0, 1].map((copy) => (
+            <ul role="list" class="tools__list" aria-hidden={copy ? 'true' : undefined}>
+              {row.map((t) => (
+                <li class="tool" title={t.name}>
+                  {t.icon
+                    ? <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href={'#' + id(t.name)} /></svg>
+                    : <span class="tool__dot" aria-hidden="true">{t.name.slice(0, 2)}</span>}
+                  <span class="sr-only">{t.name}</span>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-      ))}
-    </div>
+        </div>
+      </div>
+    ))}
   </div>
 </section>
 
-<script is:inline>
-  (() => {
-    const root = document.querySelector('[data-tools]');
-    const btn = root?.querySelector('[data-pause]');
-    if (!btn || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    btn.hidden = false;
-    btn.addEventListener('click', () => {
-      const paused = root.classList.toggle('is-paused');
-      btn.setAttribute('aria-pressed', String(paused));
-      btn.textContent = paused ? 'Play motion' : 'Pause motion';
-    });
-  })();
-</script>
-
 <style>
-  .tools { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-block: 1px solid var(--line); background: linear-gradient(180deg, rgb(0 34 124 / 0.55), rgb(0 34 124 / 0.15)); }
-  .tools__head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
-  .tools__title { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); margin-top: 0.35rem; }
-  .tools__pause { min-height: 2.25rem; padding: 0.35rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
-  .tools__viewport { overflow: hidden; padding-block: 1rem; margin-block: -1rem; }
+  .tools { padding-block: clamp(3rem, 7vw, 6rem); }
+  .tools__label { text-align: center; margin-bottom: 2rem; }
+  .tools__viewport {
+    display: grid;
+    gap: 1rem;
+    overflow: hidden;
+    opacity: 0.82;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  }
+  .tools__viewport:focus-visible { outline-offset: -3px; }
+  .tools__row--1 { display: none; }
   .tools__track { display: flex; width: max-content; }
   .tools__list { display: flex; gap: 1rem; margin: 0; padding-right: 1rem; }
-  .tool { display: grid; justify-items: center; align-content: center; gap: 0.75rem; width: 8rem; height: 8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.25s, box-shadow 0.25s, color 0.25s; }
-  .tool:hover { border-color: var(--accent-text); color: var(--accent-text); box-shadow: inset 0 0 26px -10px rgb(96 135 255 / 0.55), 0 0 14px -4px rgb(96 135 255 / 0.35); }
-  .tool svg { width: 2.4rem; height: 2.4rem; fill: currentColor; }
-  .tool__dot { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; border: 1.5px solid currentColor; font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
-  .tool__name { font-family: var(--font-mono); font-size: 0.66rem; }
+  .tool {
+    display: grid; place-items: center; flex: none; width: 5.25rem; height: 5.25rem;
+    border: 1px solid rgb(150 175 255 / 0.1); border-radius: 1.1rem;
+    background: linear-gradient(170deg, rgb(14 22 56 / 0.9), rgb(6 9 26 / 0.95));
+    color: rgb(170 180 216 / 0.6);
+  }
+  .tool svg { width: 2rem; height: 2rem; fill: currentColor; }
+  .tool__dot { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 7px; border: 1.5px solid currentColor; font-family: var(--font-display); font-weight: 700; font-size: 0.8rem; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .tools__track { animation: marquee 46s linear infinite; }
-    .tools:hover .tools__track, .tools.is-paused .tools__track { animation-play-state: paused; }
-    @keyframes marquee { to { transform: translateX(-50%); } }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tools__track { width: auto; justify-content: center; }
-    .tools__list { flex-wrap: wrap; justify-content: center; padding: 0 var(--gutter); }
-    .tools__list[aria-hidden] { display: none; }
-  }
+  /* Still: one wrapped, centred block. */
+  .tools__list { flex-wrap: wrap; justify-content: center; padding: 0 var(--gutter); }
+  .tools__track { width: auto; justify-content: center; }
+  .tools__list[aria-hidden] { display: none; }
+  .tools__viewport { -webkit-mask-image: none; mask-image: none; }
+
+  /* Only drift once the strip has been near the screen. */
+  html.fx .tools[data-on]:not(.is-on) { opacity: 1; transform: none; filter: none; }
+  html.fx .tools:not(.is-on) .tools__track { animation-play-state: paused; }
+
+  /* Moving: a slow drift, paused while hovered or focused. */
+  html.fx .tools__viewport { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+  html.fx .tools__row--1 { display: block; padding-left: 3.1rem; }
+  html.fx .tools__track { width: max-content; animation: drift 175s linear infinite; }
+  html.fx .tools__row--1 .tools__track { animation-direction: reverse; }
+  html.fx .tools__list { flex-wrap: nowrap; justify-content: flex-start; padding: 0 1rem 0 0; }
+  html.fx .tools__list[aria-hidden] { display: flex; }
+  html.fx .tools__viewport:hover .tools__track, html.fx .tools__viewport:focus-within .tools__track { animation-play-state: paused; }
+  @keyframes drift { to { transform: translateX(-50%); } }
 </style>

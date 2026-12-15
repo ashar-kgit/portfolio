@@ -1,38 +1,94 @@
 ---
-// What I do.
+// Six folder cards. Each slides up over the last as you scroll, with its own stat.
+// Stats come from the CV and the case files. GA4 figures carry the standing caveat.
 const services = [
-  { n: '01', title: 'New websites and rebuilds', text: 'Custom-coded sites in Astro, React, Next.js and TypeScript, built from components and measured on Core Web Vitals.', tags: ['Astro', 'React', 'Next.js', 'TypeScript'] },
-  { n: '02', title: 'CMS and migration', text: 'Sanity content models and WordPress to Astro migrations that keep URLs, headings and search visibility.', tags: ['Sanity', 'Portable Text', 'Redirects'] },
-  { n: '03', title: 'CRM and custom builds', text: 'Custom CRM and business tools shaped around what the system needs to do.', tags: ['CRM', 'APIs', 'Custom tools'] },
-  { n: '04', title: 'Landing pages and CRO', text: 'Conversion-focused pages for paid campaigns, with A/B variants on a shared design-token system.', tags: ['A/B tests', 'Design tokens'] },
-  { n: '05', title: 'Web maintenance', text: 'Post-launch fixes, updates and support, with checks that run before anything goes live.', tags: ['Fixes', 'Updates', 'Support'] },
-  { n: '06', title: 'Technical SEO, AEO and GEO', text: 'Redirects, metadata, structured data and clean page structure, so search engines, answer engines and AI assistants can read a site.', tags: ['Technical SEO', 'AEO', 'GEO'] },
+  { n: '01', title: 'New websites and rebuilds', text: 'Custom-coded sites in Astro, React and Next.js. Fast, accessible, measured.', tags: ['Astro', 'React', 'Next.js', 'TypeScript'], stat: '11', cap: 'client sites built and shipped' },
+  { n: '02', title: 'CMS and migration', text: 'Sanity content models and WordPress to Astro moves that keep every ranking URL.', tags: ['Sanity', 'Redirects', 'Portable Text'], stat: '102', cap: 'URLs mapped on the largest migration' },
+  { n: '03', title: 'CRM and custom builds', text: 'Internal tools and dashboards, shaped around how your team works.', tags: ['CRM', 'APIs', 'Dashboards'], stat: '69', cap: 'leads worked by a three-person team, in one custom dashboard' },
+  { n: '04', title: 'Landing pages and CRO', text: 'Pages for paid campaigns, with A/B variants on shared design tokens.', tags: ['A/B tests', 'Design tokens'], stat: '+150%', cap: 'enquiry forms a month, healthcare', ga: true },
+  { n: '05', title: 'Web maintenance', text: 'Fixes, updates and support, checked before anything goes live.', tags: ['Fixes', 'Updates', 'Support'], stat: '3', cap: 'automated checks before every release' },
+  { n: '06', title: 'Technical SEO, AEO and GEO', text: 'Redirects, metadata and structured data that search engines and AI assistants can read.', tags: ['Technical SEO', 'AEO', 'GEO'], stat: '+97%', cap: 'organic search clicks, travel', ga: true },
+];
+// Dark to bright blue, one per card. Text colour is set per card for contrast.
+const tones = [
+  ['#0b1f6b', '#ffffff'], ['#0f2a8f', '#ffffff'], ['#1637b3', '#ffffff'],
+  ['#2148d6', '#ffffff'], ['#3558e6', '#ffffff'], ['#86a5ff', '#03061c'],
 ];
 ---
-<section class="section services" aria-labelledby="services-title">
+<section id="services" class="section svcs" aria-labelledby="services-title">
   <div class="wrap">
     <div class="section-head">
       <p class="label">// What I do</p>
       <h2 id="services-title" class="display">Services</h2>
     </div>
-    <ul role="list" class="services__grid">
-      {services.map((s) => (
-        <li class="service" data-reveal>
-          <span class="service__n" aria-hidden="true">{s.n}</span>
-          <h3 class="service__title">{s.title}</h3>
-          <p class="service__text">{s.text}</p>
-          <ul role="list" class="chips">{s.tags.map((t) => <li>{t}</li>)}</ul>
+    <ol role="list" class="svcs__stack" data-stack>
+      {services.map((s, i) => (
+        <li class="svc" style={`--i:${i};--bg:${tones[i][0]};--fg:${tones[i][1]}`}>
+          <span class="svc__tab label" aria-hidden="true">Service / {s.n}</span>
+          <div class="svc__body">
+            <h3 class="svc__title">{s.title}</h3>
+            <p class="svc__text">{s.text}</p>
+            <ul role="list" class="svc__tags">{s.tags.map((t) => <li>{t}</li>)}</ul>
+          </div>
+          <div class="svc__stat">
+            <p class="svc__num">{s.stat}</p>
+            <p class="svc__cap">{s.cap}</p>
+            {s.ga && <p class="svc__note" data-caveat>GA4 and Search Console, not the build alone.</p>}
+          </div>
         </li>
       ))}
-    </ul>
+    </ol>
   </div>
 </section>
 
 <style>
-  .services__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 0; }
-  .service { display: flex; flex-direction: column; gap: 1rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); transition: border-color 0.3s, box-shadow 0.3s; }
-  .service:hover { border-color: var(--accent-text); box-shadow: 0 0 30px -12px rgb(96 135 255 / 0.55); }
-  .service__n { font-family: var(--font-mono); color: var(--accent-text); font-size: 0.75rem; }
-  .service__title { font-family: var(--font-display); font-size: clamp(1.1rem, 0.9rem + 0.5vw, 1.3rem); line-height: 1.25; }
-  .service__text { color: var(--ink-soft); flex: 1; }
+  .svcs__stack { display: grid; gap: 3.5rem; margin: 0; padding-top: 2.5rem; }
+  .svc {
+    position: relative;
+    display: grid;
+    gap: 1.5rem 3rem;
+    align-content: space-between;
+    min-height: min(25rem, 62vh);
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+    border-radius: 1.75rem;
+    background: var(--bg);
+    color: var(--fg);
+    transform-origin: 50% 0;
+  }
+  .svc__tab {
+    position: absolute;
+    top: -2.2rem;
+    left: calc(1.25rem + var(--i) * 8.75rem);
+    padding: 0.6rem 1.1rem 0.5rem;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--bg);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .svc__body { display: grid; gap: 1rem; align-content: start; max-width: 34rem; }
+  .svc__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.2rem + 3vw, 4rem); line-height: 0.95; letter-spacing: -0.04em; text-wrap: balance; }
+  .svc__text { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem); opacity: 0.92; max-width: 28rem; }
+  .svc__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.25rem 0 0; }
+  .svc__tags li { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; padding: 0.3rem 0.65rem; border: 1px solid currentColor; border-radius: 99px; opacity: 0.85; }
+  .svc__stat { display: grid; gap: 0.35rem; align-content: end; }
+  .svc__num { font-family: var(--font-display); font-weight: 800; font-size: clamp(4rem, 2rem + 8vw, 9rem); line-height: 0.85; letter-spacing: -0.05em; }
+  .svc__cap { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; max-width: 18rem; opacity: 0.92; }
+  .svc__note { font-size: 0.75rem; opacity: 0.85; }
+  @media (min-width: 48rem) {
+    .svc { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+    .svc__stat { justify-items: end; text-align: right; }
+    .svc__cap { max-width: 16rem; }
+  }
+  @media (max-width: 40rem) { .svc__tab { left: 1.25rem; padding-inline: 0.75rem; font-size: 0.62rem; } }
+
+  /* Sticking and covering only while motion is on. */
+  html.fx .svcs__stack { gap: 16vh; }
+  @media (min-height: 38rem) {
+    html.fx .svc {
+      position: sticky;
+      top: 8rem;
+      transform: scale(calc(1 - var(--cover, 0) * 0.06));
+      filter: brightness(calc(1 - var(--cover, 0) * 0.55));
+    }
+  }
 </style>

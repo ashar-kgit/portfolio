@@ -1,0 +1,163 @@
+---
+// A faded, half-visible dotted globe, slowly swinging, with the five working-hour markets pinned and
+// blinking. Drawn on a canvas (no library). The chart below carries the same information in text.
+---
+<section class="globe section" aria-labelledby="tz-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="label">// Time zones</p>
+      <h2 id="tz-title" class="display">Your hours, covered</h2>
+      <p class="aside">Based in India, overlapping UK, EU, UAE and AU working hours.</p>
+    </div>
+  </div>
+  <div class="globe__stage" data-globe-stage>
+    <canvas data-globe aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const cv = document.querySelector('[data-globe]');
+    if (!cv) return;
+    const stage = cv.parentElement;
+    const ctx = cv.getContext('2d');
+    const root = document.documentElement;
+    const D = Math.PI / 180;
+
+    // Very coarse land outlines [lon, lat]. Dots only, so detail does not matter.
+    const land = [
+      [[-168,66],[-156,71],[-125,70],[-95,73],[-80,70],[-62,60],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,22],[-92,18],[-87,21],[-88,16],[-83,10],[-86,12],[-92,14],[-96,16],[-105,20],[-110,23],[-115,30],[-117,33],[-122,37],[-124,42],[-124,48],[-130,54],[-140,60],[-152,59],[-162,55],[-166,60]],
+      [[-73,78],[-55,82],[-25,82],[-20,72],[-40,62],[-50,64],[-58,76]],
+      [[-80,9],[-72,12],[-62,10],[-52,5],[-50,0],[-35,-5],[-35,-9],[-40,-20],[-48,-26],[-58,-35],[-65,-41],[-68,-52],[-72,-54],[-75,-46],[-73,-37],[-71,-28],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-78,5]],
+      [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[14,68],[25,71],[40,68],[60,69],[80,73],[105,78],[130,72],[160,70],[180,68],[180,65],[170,60],[162,58],[156,51],[143,53],[140,48],[135,43],[130,42],[127,37],[122,40],[121,31],[120,25],[110,20],[108,15],[106,10],[103,1],[98,8],[98,16],[92,22],[88,22],[80,15],[77,8],[73,17],[70,22],[66,25],[57,25],[56,27],[50,30],[48,28],[56,23],[59,22],[52,16],[44,12],[39,21],[35,28],[34,31],[36,36],[30,36],[26,38],[26,41],[22,37],[19,40],[16,38],[12,44],[6,43],[3,42],[-1,37]],
+      [[-17,21],[-10,30],[-6,36],[10,37],[11,33],[20,31],[32,31],[34,27],[43,12],[51,12],[49,5],[40,-3],[40,-15],[35,-24],[32,-29],[27,-34],[18,-34],[12,-18],[13,-6],[9,3],[5,5],[-8,4],[-15,11],[-17,15]],
+      [[114,-22],[122,-18],[130,-12],[136,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[135,-34],[129,-32],[115,-34]],
+      [[-5,50],[1,51],[0,54],[-2,58],[-6,57],[-3,54]],
+      [[130,31],[135,34],[141,36],[142,42],[140,40],[136,36]],
+      [[109,1],[117,7],[119,1],[116,-4],[110,-3]],
+      [[95,5],[104,-5],[106,-6],[98,0]],
+      [[44,-25],[50,-15],[48,-13],[44,-17]],
+    ];
+    const inPoly = (lon, lat, p) => {
+      let c = false;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const [xi, yi] = p[i], [xj, yj] = p[j];
+        if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    };
+
+    // Points spread evenly over a sphere, built the first time the globe is near the screen.
+    const N = 7500, pts = [];
+    const build = () => {
+      if (pts.length) return;
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (2 * (i + 0.5)) / N, lat = Math.asin(y) / D, lon = (((i * 137.508) % 360) + 360) % 360 - 180;
+        pts.push({ lat, lon, land: land.some((p) => inPoly(lon, lat, p)) });
+      }
+    };
+    const pins = [
+      { name: 'India', lat: 23, lon: 80, hot: true },
+      { name: 'UK', lat: 51.5, lon: -0.1 },
+      { name: 'EU', lat: 52.5, lon: 13.4 },
+      { name: 'UAE', lat: 25.2, lon: 55.3 },
+      { name: 'AU', lat: -33.9, lon: 151.2 },
+    ];
+
+    const TILT = 18 * D;
+    let W = 0, H = 0, R = 0, dpr = 1, raf = 0, visible = false;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = stage.clientWidth;
+      R = Math.min(W * 0.32, 340);
+      H = Math.round(R * 1.2);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const project = (lat, lon, rot) => {
+      const phi = lat * D, lam = lon * D + rot;
+      const x = Math.cos(phi) * Math.sin(lam), y = Math.sin(phi), z = Math.cos(phi) * Math.cos(lam);
+      const y2 = y * Math.cos(TILT) - z * Math.sin(TILT), z2 = y * Math.sin(TILT) + z * Math.cos(TILT);
+      return { x: W / 2 + R * x, y: R + 8 - R * y2, z: z2, lit: Math.max(0, Math.min(1, 0.5 + 0.5 * (-0.35 * x + 0.5 * y2 + 0.8 * z2))) };
+    };
+    const draw = (t) => {
+      build();
+      const moving = root.classList.contains('fx');
+      // Swing between roughly 20E and 130E so every market passes the front.
+      const centre = moving ? 75 + 55 * Math.sin(t / 11000) : 75;
+      const rot = -centre * D;
+      ctx.clearRect(0, 0, W, H);
+      // Soft glow behind the sphere.
+      const g = ctx.createRadialGradient(W / 2, R + 8, R * 0.6, W / 2, R + 8, R * 1.18);
+      g.addColorStop(0, 'rgba(40,80,230,0.18)'); g.addColorStop(1, 'rgba(40,80,230,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, R + 8, R * 1.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(143,173,255,0.22)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(W / 2, R + 8, R, 0, 7); ctx.stroke();
+      for (const p of pts) {
+        const q = project(p.lat, p.lon, rot);
+        if (q.z <= 0) continue;
+        const a = Math.pow(q.z, 0.5) * (0.35 + 0.65 * q.lit);
+        if (p.land) { ctx.fillStyle = `rgba(170,196,255,${0.2 + 0.8 * a})`; ctx.fillRect(q.x - 1.1, q.y - 1.1, 2.3, 2.3); }
+        else { ctx.fillStyle = `rgba(100,130,240,${0.08 + 0.3 * a})`; ctx.fillRect(q.x - 0.7, q.y - 0.7, 1.4, 1.4); }
+      }
+      ctx.font = '600 11px "Martian Mono", ui-monospace, monospace';
+      ctx.textBaseline = 'middle';
+      pins.forEach((p, i) => {
+        const q = project(p.lat, p.lon, rot);
+        // Names stay on screen all the time: a pin on the far side or below the crop keeps a dim label.
+        const lx = Math.max(14, Math.min(W - 70, q.x + 12)), ly = Math.max(16, Math.min(H - 14, q.y - 11));
+        if (q.z <= 0.12 || q.y > H - 6) {
+          ctx.globalAlpha = 0.4; ctx.fillStyle = p.hot ? '#ffffff' : '#d5e0ff';
+          ctx.fillText(p.name.toUpperCase(), lx, ly);
+          ctx.globalAlpha = 1;
+          return;
+        }
+        const fade = Math.min(1, (q.z - 0.12) / 0.25);
+        const ph = moving ? ((t / 1600 + i * 0.27) % 1) : 0.35;
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = p.hot ? '#ffffff' : '#a9c1ff';
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = fade * (1 - ph);
+        ctx.beginPath(); ctx.arc(q.x, q.y, 4 + ph * 20, 0, 7); ctx.stroke();
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = p.hot ? '#ffffff' : '#a9c1ff';
+        ctx.shadowColor = '#6f93ff'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(q.x, q.y, p.hot ? 4.5 : 3.5, 0, 7); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = p.hot ? '#ffffff' : '#d5e0ff';
+        ctx.fillText(p.name.toUpperCase(), lx, ly);
+        ctx.globalAlpha = 1;
+      });
+    };
+    const loop = (t) => {
+      raf = 0;
+      if (!visible) return;
+      draw(t);
+      if (root.classList.contains('fx')) raf = requestAnimationFrame(loop);
+    };
+    const kick = () => { if (visible && !raf) raf = requestAnimationFrame(loop); };
+    // Nothing runs (no layout reads, no drawing) until the globe is near the screen.
+    let started = false;
+    const start = () => {
+      started = true;
+      size();
+      new ResizeObserver(() => { size(); if (visible) { kick(); if (!raf) draw(performance.now()); } }).observe(stage);
+      // Pick the animation back up when motion is switched on or off.
+      new MutationObserver(() => { if (visible) { kick(); draw(performance.now()); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    };
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      if (visible && !started) start();
+      kick();
+      if (visible && !raf) draw(performance.now());
+    }, { rootMargin: '200px' }).observe(stage);
+  })();
+</script>
+
+<style>
+  .globe { padding-bottom: 0; overflow: clip; padding-block-start: clamp(4rem, 8vw, 7rem); }
+  .globe :global(.section-head) { margin-bottom: 0; }
+  .globe__stage { position: relative; width: min(100%, 78rem); margin: 0 auto; margin-top: -1rem; }
+  .globe__stage canvas { display: block; width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 99%); mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 99%); }
+</style>

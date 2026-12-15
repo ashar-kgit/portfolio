@@ -1,0 +1,85 @@
+---
+// A pinned heading with four short cards that rise at different speeds and sharpen as they
+// reach the middle of the screen. On small screens or without motion it is a plain list.
+const steps = [
+  { tag: 'A', title: 'Crawl and plan', body: 'Map every URL and content type, then review the plan.', stop: true },
+  { tag: 'B', title: 'Parity build first', body: 'Rebuild what exists, so any difference is a bug.', stop: true },
+  { tag: 'C', title: 'Improve after parity', body: 'Only then improve speed, access and conversion.' },
+  { tag: 'Gates', title: 'Checked on every build', body: 'Nothing ships until all four pass.', gates: ['Playwright', 'axe-core', 'Lighthouse', 'SEO parity'] },
+];
+---
+<section id="process" class="method" aria-labelledby="process-title" data-pin>
+  <div class="method__stage">
+    <div class="method__head">
+      <p class="label">// Process</p>
+      <h2 id="process-title" class="method__title">Plan first.<br /><span class="hl">Gate everything.</span></h2>
+      <p class="method__aside">Claude Code, in phases, with a review stop after each one.</p>
+    </div>
+    <ol role="list" class="method__cards">
+      {steps.map((s, i) => (
+        <li class={`mcard mcard--${i + 1}`} data-float>
+          <span class="mcard__tag label">{s.tag}</span>
+          <h3 class="mcard__title">{s.title}</h3>
+          <p class="mcard__body">{s.body}</p>
+          {s.stop && <p class="mcard__stop label"><span aria-hidden="true">■</span> Review stop</p>}
+          {s.gates && <ul role="list" class="chips mcard__chips">{s.gates.map((g) => <li>{g}</li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .method { padding-block: clamp(5rem, 11vw, 9rem); margin-bottom: clamp(3rem, 8vw, 7rem); }
+  .method__head { display: grid; gap: 1.25rem; justify-items: center; text-align: center; padding-inline: var(--gutter); margin-bottom: 3rem; }
+  .method__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 1.3rem + 5.6vw, 6.75rem); line-height: 0.9; letter-spacing: -0.05em; }
+  .method__aside { color: var(--ink-soft); font-size: 0.95rem; }
+  .method__cards { display: grid; gap: 1rem; width: min(100% - 2 * var(--gutter), 34rem); margin: 0 auto; }
+
+  .mcard {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1.1rem;
+    background: rgb(8 13 34 / 0.85);
+  }
+  .mcard::before, .mcard::after { content: ''; position: absolute; width: 1.1rem; height: 1.1rem; border: 2px solid var(--accent-text); transition: transform 0.6s var(--ease), opacity 0.6s; }
+  .mcard::before { top: -0.4rem; left: -0.4rem; border-right: 0; border-bottom: 0; }
+  .mcard::after { bottom: -0.4rem; right: -0.4rem; border-left: 0; border-top: 0; }
+  .mcard__tag { color: var(--accent-text); }
+  .mcard__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem); line-height: 1.1; letter-spacing: -0.02em; }
+  .mcard__body { color: var(--ink-soft); font-size: 1rem; }
+  .mcard__chips { gap: 0.3rem; }
+  .mcard__chips li { font-size: 0.6rem; padding: 0.2rem 0.45rem; }
+  .mcard__stop { color: var(--on-mark); display: inline-flex; gap: 0.5rem; width: fit-content; background: var(--mark); padding: 0.3rem 0.55rem; }
+
+  /* Pinned, floating version. */
+  @media (min-width: 62rem) and (min-height: 40rem) {
+    html.fx .method { height: 340vh; padding-block: 0; margin-bottom: clamp(4rem, 12vw, 10rem); }
+    html.fx .method__stage { position: sticky; top: 0; height: 100vh; overflow: clip; display: grid; place-items: center; opacity: calc(1 - var(--xp, 0)); transform: translateY(calc(var(--xp, 0) * -6vh)) scale(calc(1 - var(--xp, 0) * 0.04)); }
+    html.fx .method__head { margin: 0; z-index: 1; }
+    html.fx .method__cards { position: absolute; inset: 0; width: auto; margin: 0; display: block; }
+    html.fx .mcard {
+      position: absolute;
+      width: 14.5rem;
+      transform: translateY(calc((1 - var(--rp, 0)) * var(--from)));
+      filter: blur(9px);
+      opacity: 0.35;
+      transition: filter 0.7s var(--ease), opacity 0.7s var(--ease);
+      will-change: transform;
+    }
+    html.fx .mcard.is-sharp { filter: none; opacity: 1; }
+    html.fx .mcard::before, html.fx .mcard::after { opacity: 0; }
+    html.fx .mcard::before { transform: translate(-0.9rem, -0.9rem); }
+    html.fx .mcard::after { transform: translate(0.9rem, 0.9rem); }
+    html.fx .mcard.is-sharp::before, html.fx .mcard.is-sharp::after { opacity: 1; transform: none; }
+    html.fx .mcard--1 { left: 4%; top: 12%; --from: 80vh; }
+    html.fx .mcard--2 { right: 4%; top: 18%; --from: 110vh; }
+    html.fx .mcard--3 { left: 4%; top: 52%; --from: 70vh; }
+    html.fx .mcard--4 { right: 4%; top: 50%; --from: 95vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mcard::before, .mcard::after { transition: none; } }
+</style>

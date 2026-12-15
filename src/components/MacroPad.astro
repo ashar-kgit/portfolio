@@ -31,7 +31,7 @@ const keys = [
     </ul>
   </div>
   <div class="pad__bar">
-    <p class="label">Click a key, or focus one and type its letter</p>
+    <p class="sr-only">Click a key, or focus one and type its letter</p>
     <button type="button" class="pad__sound" data-sound hidden aria-pressed="true">Sound on</button>
   </div>
 </div>
@@ -129,8 +129,8 @@ const keys = [
 </script>
 
 <style>
-  .pad { display: grid; gap: 1.25rem; justify-items: center; min-width: 0; }
-  .pad__stage { width: 100%; max-width: 28rem; perspective: 1100px; padding: 1.5rem 1.1rem; }
+  .pad { display: grid; gap: 0.25rem; justify-items: center; min-width: 0; }
+  .pad__stage { width: 100%; max-width: 24rem; margin-inline: auto; perspective: 1100px; padding: 1.5rem 1.1rem 0.5rem; }
   .pad__board {
     --mx: 0;
     --my: 0;
@@ -147,6 +147,12 @@ const keys = [
     transform: rotateX(calc(30deg - var(--my) * 12deg)) rotateY(calc(var(--mx) * 16deg)) rotateZ(calc(-9deg + var(--mx) * 4deg));
   }
   .pad__wide { grid-column: 1 / -1; }
+  /* Wide screens: one row of keys over a space bar, like a real keyboard. */
+  @media (min-width: 48rem) {
+    .pad__stage { max-width: 46rem; }
+    .pad__board { grid-template-columns: repeat(6, minmax(0, 1fr)); transform: rotateX(calc(34deg - var(--my) * 8deg)) rotateY(calc(var(--mx) * 8deg)); }
+    .pad__wide { grid-column: 2 / 6; }
+  }
   .key {
     position: relative;
     display: grid;
@@ -164,7 +170,7 @@ const keys = [
     box-shadow: 0 0.65rem 0 #000a30, 0 0.9rem 1.1rem rgb(0 0 0 / 0.55);
     transition: transform 0.07s ease-out, box-shadow 0.07s ease-out;
   }
-  .pad__wide .key { aspect-ratio: auto; min-height: 3.6rem; grid-auto-flow: column; gap: 1rem; }
+  .pad__wide .key { aspect-ratio: auto; min-height: 3.2rem; grid-auto-flow: column; gap: 1rem; }
   .key--neon, .key--wide { background: linear-gradient(170deg, #dbe6ff, #86a5ff); border-color: #f0f4ff; color: var(--on-mark); box-shadow: 0 0.65rem 0 #2f47a0, 0 0.9rem 1.6rem rgb(64 104 255 / 0.35); }
   .key--dark { box-shadow: 0 0.65rem 0 #000a30, 0 0.9rem 1.1rem rgb(0 0 0 / 0.55); }
   .key__sym { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 0.8rem + 1.6vw, 1.75rem); line-height: 1; }
@@ -175,6 +181,9 @@ const keys = [
   .key--neon:hover, .key--wide:hover, .key--neon.is-down, .key--wide.is-down { box-shadow: 0 0.15rem 0 #2f47a0, 0 0 1.8rem rgb(64 104 255 / 0.7); }
   .key:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .pad__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1rem; text-align: center; }
+  /* The sound switch sits in the hero corner; on small screens, under the pad. */
+  .pad__bar { position: absolute; right: var(--gutter); bottom: 1.25rem; }
+  @media (max-width: 48rem) { .pad__bar { position: static; margin-bottom: 0.75rem; } }
   .pad__sound { min-height: 2.25rem; padding: 0.35rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; }
   .pad__sound:hover { border-color: var(--accent-text); color: var(--accent-text); }
 

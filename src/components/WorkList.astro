@@ -1,102 +1,172 @@
 ---
-import type { CaseStudy } from '../lib/types';
+// Case files as stacked cards: project list and details on the left, the project's key number on the
+// right in place of an image. Each card slides over the last as you scroll.
+import type { CaseStudy, Figure } from '../lib/types';
 interface Props { cases: CaseStudy[] }
 const { cases } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// Cases without a headline figure get an honest stand-in from the case file itself.
+const stand: Record<string, { value?: string; label: string; chips?: string[]; flow?: string[] }> = {
+  'mortgage-broker-lead-generation': { value: '7.5 mo', label: 'part-time delivery', chips: ['~21 pull requests'] },
+  'meta-ads-creative-studio': { label: 'One brief in, ads and a design brief out', flow: ['Brief', 'Copy variants', 'Design brief'] },
+  'this-portfolio': { value: '3', label: 'automated gates on every push', chips: ['Playwright', 'axe-core', 'Lighthouse'] },
+};
+const metric = (c: CaseStudy) => {
+  if (c.headline) {
+    const fig: Figure | undefined = c.figures?.find((f) => f.display === c.headline!.value) ?? c.figures?.[0];
+    return { value: c.headline.value, label: c.headline.label, fig, ga: !!fig?.ga };
+  }
+  return { ...(stand[c.slug.current] ?? { label: c.kind }), fig: undefined, ga: false };
+};
+const fmt = (n: number) => n.toLocaleString('en-GB');
 ---
-<section id="work" class="section" aria-labelledby="work-title">
+<section id="work" class="section work" aria-labelledby="work-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="label">// 01 Work</p>
+      <p class="label">// Work</p>
       <h2 id="work-title" class="display">Case files</h2>
-      <p class="aside">Under NDA, so sector and region only. No names or screenshots.</p>
+      <p class="aside">Under NDA: sector and region only.</p>
     </div>
 
-    <ol role="list" class="cases">
-      {cases.map((c, i) => (
-        <li class="case">
-          <a class="case__link" href={`/work/${c.slug.current}/`}>
-            <span class="case__num" aria-hidden="true">{pad(i + 1)}</span>
-            <span class="case__main">
-              <span class="case__meta label">
-                <span>{c.sector}</span><span aria-hidden="true">·</span><span>{c.region}</span><span aria-hidden="true">·</span><span>{c.kind}</span>
-              </span>
-              <span class="case__title">{c.shortTitle ?? c.title}</span>
-              <span class="case__summary">{c.shortSummary ?? c.summary}</span>
-            </span>
-            {c.headline && (
-              <span class="case__headline">
-                <strong>{c.headline.value}</strong>
-                <span>{c.headline.label}</span>
-              </span>
-            )}
-            <span class="case__go" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            </span>
-          </a>
-        </li>
-      ))}
+    <ol role="list" class="work__stack" data-stack>
+      {cases.map((c, i) => {
+        const m = metric(c) as ReturnType<typeof metric> & { value?: string; chips?: string[]; flow?: string[] };
+        const fig = m.fig;
+        const peak = fig && fig.kind === 'compare' ? Math.max(fig.from ?? 0, fig.to ?? 0) || 1 : 1;
+        return (
+          <li class="case" style={`--i:${i}`}>
+            <div class="case__info">
+              <div class="case__top">
+                <ol role="list" class="case__index" aria-hidden="true">
+                  {cases.map((o, j) => <li class={j === i ? 'is-on' : undefined}>{o.shortTitle ?? o.title}</li>)}
+                </ol>
+                <span class="label case__count" aria-hidden="true">{pad(i + 1)} / {pad(cases.length)}</span>
+              </div>
+              <div class="case__main">
+                <h3 class="case__title">{c.shortTitle ?? c.title}</h3>
+                <dl class="case__facts">
+                  <div><dt class="label">Sector</dt><dd>{c.sector}</dd></div>
+                  <div><dt class="label">Region</dt><dd>{c.region}</dd></div>
+                  <div><dt class="label">Stack</dt><dd><ul role="list" class="chips">{c.stack.slice(0, 4).map((t) => <li>{t}</li>)}</ul></dd></div>
+                </dl>
+                <a class="case__read" href={`/work/${c.slug.current}/`}>Read case file <span class="sr-only">for {c.shortTitle ?? c.title}</span><span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+
+            <div class="case__metric">
+              {m.flow ? (
+                <>
+                  <ul role="list" class="case__flow">
+                    {m.flow.map((f, k) => <li><span>{f}</span>{k < m.flow!.length - 1 && <i aria-hidden="true">→</i>}</li>)}
+                  </ul>
+                  <p class="case__label">{m.label}</p>
+                </>
+              ) : (
+                <>
+                  <p class="case__value">{m.value}</p>
+                  <p class="case__label">{m.label}</p>
+                  {fig?.kind === 'compare' && (
+                    <div class="case__bars" aria-hidden="true">
+                      {([[fig.fromLabel, fig.from!, 'was'], [fig.toLabel, fig.to!, 'now']] as const).map(([label, v, tone]) => (
+                        <div class="case__bar">
+                          <span class="label">{label}</span>
+                          <span class="case__track"><span class={`case__fill case__fill--${tone}`} style={`width:${(v / peak) * 100}%`}></span></span>
+                          <span class="label">{fig.indexed ? '' : fmt(v)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {fig?.kind === 'ring' && fig.max && fig.max <= 30 && (
+                    <ul role="list" class="case__ticks" aria-hidden="true">
+                      {Array.from({ length: fig.max }, () => <li class="is-on"></li>)}
+                    </ul>
+                  )}
+                  {m.chips && <ul role="list" class="chips case__chips">{m.chips.map((t) => <li>{t}</li>)}</ul>}
+                </>
+              )}
+              {m.ga && <p class="case__note" data-caveat>GA4 and Search Console, not the build alone.</p>}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   </div>
 </section>
 
 <style>
-  .cases { margin: 0; border-top: 1px solid var(--line-strong); }
-  .case { border-bottom: 1px solid var(--line-strong); }
-  .case__link {
+  .work__stack { display: grid; gap: 2rem; margin: 0; }
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: #04061a;
+    transform-origin: 50% 0;
+  }
+  .case__info { display: grid; align-content: space-between; gap: 2.5rem; padding: clamp(1.25rem, 2.5vw, 2rem); }
+  .case__top { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+  .case__index { display: grid; gap: 0.1rem; margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; line-height: 1.25; }
+  .case__index { min-width: 0; }
+  .case__index li { color: var(--ink-soft); opacity: 0.75; display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .case__index li.is-on { color: var(--ink); opacity: 1; }
+  .case__index li.is-on::before { content: ''; width: 0.7rem; height: 3px; background: var(--accent-text); }
+  .case__count { color: var(--accent-text); }
+  .case__main { display: grid; gap: 1.5rem; }
+  .case__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; max-width: 24rem; }
+  .case__facts { display: grid; margin: 0; border-top: 1px solid var(--line); }
+  .case__facts > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
+  .case__facts dd { font-size: 0.9rem; }
+  .case__read { display: inline-flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 0; font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: color 0.2s, border-color 0.2s; }
+  .case__read:hover, .case__read:focus-visible { color: var(--accent-text); border-color: var(--accent-text); }
+
+  /* The metric panel stands in for the project image. */
+  .case__metric {
     position: relative;
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: 0.5rem 1rem;
-    padding: 1.5rem 0.25rem;
-    text-decoration: none;
-    isolation: isolate;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 18rem;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    background:
+      repeating-linear-gradient(90deg, rgb(244 246 255 / 0.05) 0 1px, transparent 1px 4.5rem),
+      radial-gradient(60rem 36rem at 80% 0%, #1f46d8, #0a1c78 45%, #050a2e 80%);
+    overflow: hidden;
   }
-  .case__link::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--mark);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.45s var(--ease);
-  }
-  .case__link:hover::before, .case__link:focus-visible::before { transform: scaleX(1); }
+  .case__value { font-family: var(--font-display); font-weight: 800; font-size: clamp(4.5rem, 2.2rem + 9vw, 10.5rem); line-height: 0.85; letter-spacing: -0.06em; background: linear-gradient(180deg, #fff 30%, #8fadff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .case__label { font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; max-width: 20rem; color: #e4ebff; }
+  .case__bars { display: grid; gap: 0.6rem; margin-top: 1.25rem; max-width: 26rem; }
+  .case__bar { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 2.5rem; gap: 0.7rem; align-items: center; color: #c9d6ff; }
+  .case__bar .label { color: inherit; }
+  .case__track { height: 0.6rem; border-radius: 99px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+  .case__fill { display: block; height: 100%; border-radius: 99px; }
+  .case__fill--was { background: rgb(255 255 255 / 0.4); }
+  .case__fill--now { background: #fff; }
+  .case__ticks { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 1.25rem 0 0; max-width: 26rem; }
+  .case__ticks li { width: 0.9rem; height: 0.9rem; border-radius: 3px; background: rgb(255 255 255 / 0.16); }
+  .case__ticks li.is-on { background: #fff; }
+  .case__chips { margin-top: 1rem; }
+  .case__chips li { border-color: rgb(255 255 255 / 0.4); color: #fff; }
+  .case__flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem); letter-spacing: -0.03em; }
+  .case__flow li { display: flex; align-items: center; gap: 0.6rem; }
+  .case__flow span { padding: 0.45rem 0.9rem; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 99px; }
+  .case__flow i { font-style: normal; color: #9db6ff; }
+  .case__note { font-size: 0.75rem; color: #d3deff; margin-top: 0.75rem; }
 
-  .case__num {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2rem;
-    line-height: 1;
+  @media (min-width: 62rem) {
+    .case { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); min-height: min(34rem, 74vh); }
+    .case__metric { min-height: 0; }
   }
-  .case__main { display: grid; gap: 0.6rem; }
-  .case__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; color: var(--ink-soft); }
-  .case__link:hover, .case__link:focus-visible { color: var(--on-mark); }
-  .case__link:hover .case__meta, .case__link:focus-visible .case__meta { color: var(--on-mark); }
-  .case__title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(1.35rem, 1rem + 1.4vw, 2.2rem);
-    line-height: 1;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  .case__summary { max-width: 44rem; color: var(--ink-soft); }
-  .case__link:hover .case__summary, .case__link:focus-visible .case__summary { color: var(--on-mark); }
-  .case__go { display: none; }
-  .case__headline { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
-  .case__headline strong { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--accent-text); }
-  .case__headline span { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--ink-soft); }
-  .case__link:hover .case__headline :is(strong, span), .case__link:focus-visible .case__headline :is(strong, span) { color: var(--on-mark); }
 
-  @media (min-width: 48rem) {
-    .case__link { grid-template-columns: 6rem minmax(0, 1fr) 11rem 3.5rem; padding-block: 2rem; align-items: start; }
-    .case__num { font-size: 3rem; }
-    .case__headline { grid-column: 3; grid-row: 1; flex-direction: column; align-self: center; align-items: flex-start; }
-    .case__headline strong { font-size: 2.6rem; }
-    .case__go { grid-column: 4; grid-row: 1; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 1px solid var(--line-strong); border-radius: 50%; align-self: center; transition: transform 0.35s var(--ease), background-color 0.2s; }
-    .case__go svg { width: 1.4rem; }
-    .case__link:hover .case__go { transform: rotate(-45deg); background: var(--on-mark); color: var(--accent-text); }
+  /* Stacking only while motion is on, and only where a card fits the screen. */
+  @media (min-width: 62rem) and (min-height: 44rem) {
+    html.fx .work__stack { gap: 14vh; }
+    html.fx .case {
+      position: sticky;
+      top: calc(6.25rem + var(--i) * 0.9rem);
+      transform: scale(calc(1 - var(--cover, 0) * 0.05));
+      filter: brightness(calc(1 - var(--cover, 0) * 0.5));
+    }
   }
 </style>

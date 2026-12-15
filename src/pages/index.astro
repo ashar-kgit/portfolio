@@ -1,83 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Overlap from '../components/Overlap.astro';
-import WorkList from '../components/WorkList.astro';
-import Method from '../components/Method.astro';
-import AuditPanel from '../components/AuditPanel.astro';
-import Contact from '../components/Contact.astro';
-import CvBand from '../components/CvBand.astro';
 import Tools from '../components/Tools.astro';
 import Services from '../components/Services.astro';
+import WorkList from '../components/WorkList.astro';
 import Results from '../components/Results.astro';
+import Process from '../components/Process.astro';
+import AuditPanel from '../components/AuditPanel.astro';
+import Experience from '../components/Experience.astro';
+import Globe from '../components/Globe.astro';
+import Overlap from '../components/Overlap.astro';
+import CvBand from '../components/CvBand.astro';
+import Contact from '../components/Contact.astro';
 import { getContent } from '../lib/content';
 
 const { settings, cases, experience, results } = await getContent();
-// Headline counters use real figures only: CV tenure and two charted client results.
-const stats = [
-  { count: parseInt(settings.yearsFrontEnd, 10), suffix: '+', label: 'Years in front-end' },
-  { count: parseInt(settings.yearsDesign, 10), suffix: '+', label: 'Years in design and web' },
-  { count: 97, prefix: '+', suffix: '%', label: 'Organic search clicks, travel' },
-  { count: 150, prefix: '+', suffix: '%', label: 'Enquiry forms a month, healthcare' },
-];
-const orgName = (e: (typeof experience)[number]) =>
-  settings.showGroundAI && e.orgConfirmedName ? e.orgConfirmedName : e.org;
 ---
 <Base
   title={`${settings.name} · Front-End Developer (Astro, React, Next.js, Sanity)`}
   description={`${settings.name}: front-end developer building and migrating production sites in Astro, React and Next.js with Sanity CMS, using plan-first agentic workflows. Based in India, working UK, UAE, EU and AU hours.`}
   path="/"
 >
-  <Hero settings={settings} stats={stats} />
+  <Hero settings={settings} />
   <Tools />
   <Services />
   <WorkList cases={cases} />
   <Results cases={cases} results={results} />
-  <Method />
+  <Process />
   <AuditPanel />
-
-  <section id="experience" class="section" aria-labelledby="experience-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="label">// 04 Experience</p>
-        <h2 id="experience-title" class="display">Ledger</h2>
-        <p class="aside">{settings.yearsFrontEnd} years in front-end, {settings.yearsDesign} across design and web.</p>
-      </div>
-
-      <ol role="list" class="ledger">
-        {experience.map((e) => (
-          <li class="ledger__row">
-            <p class="label ledger__period">{e.period}</p>
-            <div class="ledger__main">
-              <h3 class="ledger__role">{e.role}</h3>
-              <p class="ledger__org">{orgName(e)} <span aria-hidden="true">·</span> {e.mode}</p>
-              <p class="ledger__summary">{e.summary}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-    </div>
-  </section>
-
+  <Experience settings={settings} experience={experience} />
+  <Globe />
   <Overlap />
   <CvBand settings={settings} />
   <Contact settings={settings} />
 </Base>
-
-<style>
-  .ledger { margin: 0; border-top: 1px solid var(--line-strong); }
-  .ledger__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem 2rem;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .ledger__main { display: grid; gap: 0.35rem; }
-  .ledger__role { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.15rem, 0.8rem + 0.9vw, 1.6rem); line-height: 1.2; }
-  .ledger__org { font-style: italic; }
-  .ledger__summary { color: var(--ink-soft); max-width: 46rem; }
-  @media (min-width: 48rem) { .ledger__row { grid-template-columns: 12rem minmax(0, 1fr); } .ledger__period { padding-top: 0.45rem; } }
-
-</style>

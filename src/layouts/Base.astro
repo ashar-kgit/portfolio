@@ -1,15 +1,14 @@
 ---
+// Site layout: floating pill header, WhatsApp button and one small
+// scroll script that drives the hero exit, the stacked cards and the pinned method section.
+// (Motion can be switched off through the system reduced-motion setting.)
 import '../styles/global.css';
 import { getContent, hasCv } from '../lib/content';
 import Logo from '../components/Logo.astro';
 import Motion from '../components/Motion.astro';
+import { siWhatsapp } from 'simple-icons';
 
-interface Props {
-  title: string;
-  description: string;
-  /** Path of this page, e.g. "/" or "/work/x/" (used for the canonical link). */
-  path: string;
-}
+interface Props { title: string; description: string; path: string }
 const { title, description, path } = Astro.props;
 const { settings } = await getContent();
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
@@ -26,20 +25,22 @@ const cv = hasCv(settings.cvUrl);
     <meta name="author" content={settings.name} />
     <meta name="theme-color" content="#060807" />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    {canonical && <meta property="og:url" content={canonical} />}
-    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
-    {Astro.site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    <script is:inline>
+      // Scroll-driven effects are on unless the visitor asked for less motion, here or in their system.
+      (() => {
+        let off = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { if (localStorage.getItem('ak-motion') === 'off') off = true; } catch {}
+        if (!off) document.documentElement.classList.add('fx');
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="wrap site-header__inner">
+      <div class="site-header__pill">
         <a class="brand" href="/">
           <Logo />
           <span class="sr-only">{settings.name}, home</span>
@@ -48,19 +49,23 @@ const cv = hasCv(settings.cvUrl);
           <ul role="list" class="nav">
             <li><a href="/#work">Work</a></li>
             <li><a href="/#results">Results</a></li>
-            <li class="nav__hide-sm"><a href="/#method">Method</a></li>
+            <li class="nav__hide-sm"><a href="/#process">Process</a></li>
             <li class="nav__hide-sm"><a href="/#experience">Experience</a></li>
             <li class="nav__hide-xs"><a href="/#contact">Contact</a></li>
-            {cv && (
-              <li>
-                <a class="nav__cv" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="header">
-                  CV <span class="sr-only">(PDF download)</span>
-                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                </a>
-              </li>
-            )}
           </ul>
         </nav>
+        <div class="site-header__end">
+          {cv && (
+            <a class="nav__cv" href={settings.cvUrl} download="Ashar_Khan_CV.pdf" data-cv="header">
+              CV <span class="sr-only">(PDF download)</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </a>
+          )}
+          <a class="wa-btn" href="https://wa.me/919835661774" target="_blank" rel="noopener noreferrer" data-wa>
+            <span class="sr-only">Chat on WhatsApp (opens in a new tab)</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={siWhatsapp.path} fill="currentColor" /></svg>
+          </a>
+        </div>
       </div>
     </header>
 
@@ -71,65 +76,195 @@ const cv = hasCv(settings.cvUrl);
 
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
-        <p class="label">© {year} {settings.name}</p>
-        <p class="label">Astro + Sanity · Static build · Gated by Playwright, axe-core &amp; Lighthouse</p>
+        <p class="label">Copyright © {year} {settings.name} · All rights reserved</p>
         <p class="label"><a href={settings.github}>Source on GitHub</a></p>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const btn = document.querySelector('[data-motion-toggle]');
+        const clamp = (v) => Math.min(1, Math.max(0, v));
+        const hero = document.querySelector('.hero');
+        const pin = document.querySelector('[data-pin]');
+        const stacks = [...document.querySelectorAll('[data-stack]')];
+        let queued = false, tops = new Map();
+
+        const measure = () => {
+          tops = new Map();
+          stacks.forEach((s) => [...s.children].forEach((c) => tops.set(c, parseFloat(getComputedStyle(c).top) || 0)));
+        };
+        const update = () => {
+          queued = false;
+          if (!root.classList.contains('fx')) return;
+          const vh = innerHeight;
+          const writes = [];
+          // Read everything first, then write, so the page is laid out once per frame.
+          if (hero) {
+            const r = hero.getBoundingClientRect();
+            const v = clamp(-r.top / (r.height * 0.75)).toFixed(3);
+            writes.push(() => hero.style.setProperty('--hp', v));
+          }
+          stacks.forEach((s) => {
+            const cards = [...s.children];
+            cards.forEach((c, i) => {
+              const n = cards[i + 1];
+              if (!n) return;
+              const nt = n.getBoundingClientRect().top;
+              if (nt > vh + 200 && !c.dataset.cover) return;
+              const v = clamp(1 - (nt - tops.get(c)) / c.offsetHeight).toFixed(3);
+              c.dataset.cover = v === '0.000' ? '' : '1';
+              writes.push(() => c.style.setProperty('--cover', v));
+            });
+          });
+          document.querySelectorAll('[data-line]').forEach((l) => {
+            const b = l.getBoundingClientRect();
+            const v = clamp((vh * 0.55 - b.top) / b.height).toFixed(3);
+            writes.push(() => l.style.setProperty('--tp', v));
+          });
+          if (pin) {
+            const r = pin.getBoundingClientRect();
+            const p = clamp(-r.top / Math.max(1, r.height - vh));
+            const e = clamp(p / 0.5);
+            const sharp = [...pin.querySelectorAll('[data-float]')].map((c) => {
+              const b = c.getBoundingClientRect();
+              return [c, b.top + b.height / 2 < vh * 0.8];
+            });
+            writes.push(() => {
+              pin.style.setProperty('--mp', p.toFixed(3));
+              pin.style.setProperty('--rp', (1 - Math.pow(1 - e, 2)).toFixed(3));
+              pin.style.setProperty('--xp', clamp((p - 0.9) / 0.1).toFixed(3));
+              sharp.forEach(([c, on]) => c.classList.toggle('is-sharp', on));
+            });
+          }
+          writes.forEach((w) => w());
+        };
+        const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+
+        const paint = () => {
+          if (!btn) return;
+          const on = root.classList.contains('fx');
+          btn.setAttribute('aria-pressed', String(!on));
+          btn.querySelector('.motion-toggle__text').textContent = on ? 'Pause motion' : 'Play motion';
+        };
+        if (btn && !reduced) {
+          btn.hidden = false;
+          paint();
+          btn.addEventListener('click', () => {
+            const on = root.classList.toggle('fx');
+            try { localStorage.setItem('ak-motion', on ? 'on' : 'off'); } catch {}
+            paint();
+            measure();
+            request();
+          });
+        }
+        // --- reveals: headline words rise, small items fade up, numbers count ---
+        const split = (el) => {
+          if (el.dataset.split === 'done') return;
+          el.dataset.split = 'done';
+          let n = 0;
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const nodes = [];
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach((t) => {
+            const frag = document.createDocumentFragment();
+            t.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.append(part); return; }
+              const w = document.createElement('span'); w.className = 'w';
+              const i = document.createElement('span'); i.className = 'w__i'; i.style.setProperty('--w', n++); i.textContent = part;
+              w.append(i); frag.append(w);
+            });
+            t.replaceWith(frag);
+          });
+        };
+        const count = (el) => {
+          const m = el.textContent.match(/^([^\d]*)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+          if (!m) return;
+          const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, t0 = performance.now();
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / 1500), v = end * (1 - Math.pow(1 - k, 3));
+            el.textContent = m[1] + v.toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+            if (k < 1) requestAnimationFrame(step); else el.textContent = m[0];
+          };
+          requestAnimationFrame(step);
+        };
+        document.querySelectorAll('.contact__email, .contact__links li, .section-head .aside, .section-head > .label').forEach((e) => e.setAttribute('data-on', ''));
+        if (root.classList.contains('fx')) document.querySelectorAll('.section-head h2, [data-split]').forEach(split);
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((es) => es.forEach((e) => {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            e.target.classList.add('is-on', 'is-in');
+            if (root.classList.contains('fx')) e.target.querySelectorAll('[data-num]').forEach(count);
+          }), { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+          document.querySelectorAll('[data-on], .section-head h2, [data-split]').forEach((e) => io.observe(e));
+          const act = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-active', e.isIntersecting)), { rootMargin: '-38% 0px -38% 0px' });
+          document.querySelectorAll('[data-active]').forEach((e) => act.observe(e));
+        } else {
+          document.querySelectorAll('[data-on], .section-head h2, [data-split], [data-active]').forEach((e) => e.classList.add('is-on', 'is-in', 'is-active'));
+        }
+        // Start the scroll work once the page has loaded, so it never blocks the first paint.
+        const boot = () => {
+          measure();
+          addEventListener('scroll', request, { passive: true });
+          addEventListener('resize', () => { measure(); request(); });
+          document.fonts?.ready.then(() => { measure(); request(); });
+          request();
+        };
+        if (document.readyState === 'complete') boot(); else addEventListener('load', () => setTimeout(boot, 0), { once: true });
+      })();
+    </script>
   </body>
 </html>
 
 <style>
-  .site-header { border-bottom: 1px solid var(--line); }
-  .site-header__inner {
-    display: flex;
+  .site-header { position: sticky; top: 0.75rem; z-index: 40; margin: 0.75rem auto 0; width: min(100% - 2 * var(--gutter), 74rem); }
+  .site-header__pill {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 4.25rem;
+    gap: 0.5rem 1rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.5rem 0.25rem 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 99px;
+    background: rgb(5 8 24 / 0.72);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 10px 40px -14px rgb(0 0 0 / 0.8);
   }
-  /* The <AK/> logo, straight on the paper. Padding keeps a 44px tap target. */
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    height: 3rem;
-    padding-block: 0.4rem;
-    text-decoration: none;
-  }
+  .brand { display: inline-flex; align-items: center; height: 2.75rem; padding-block: 0.4rem; text-decoration: none; }
+  .brand :global(svg) { height: 1.55rem; width: auto; }
 
-  .nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); margin: 0; }
-  .nav a {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    padding-block: 0.75rem;
-    display: inline-block;
-  }
-  .nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .nav { display: flex; justify-content: center; gap: clamp(0.5rem, 2vw, 1.75rem); margin: 0; }
+  .nav a { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; padding: 0.75rem 0.5rem; display: inline-block; color: var(--ink-soft); transition: color 0.2s; }
+  .nav a:hover { color: var(--ink); text-decoration: none; }
   @media (max-width: 40rem) { .nav__hide-sm { display: none; } }
   @media (max-width: 30rem) { .nav__hide-xs { display: none; } }
 
-  /* The CV is the one thing recruiters come for: a filled, always-visible button in the header. */
-  .nav a.nav__cv {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.9rem;
-    background: var(--mark);
-    color: var(--on-mark);
-    border: 2px solid var(--mark);
-    border-radius: 99px;
-    font-weight: 700;
+  .site-header__end { display: flex; align-items: center; gap: 0.4rem; }
+  .nav__cv {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1rem;
+    background: var(--mark); color: var(--on-mark); border-radius: 99px;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; text-decoration: none;
     transition: box-shadow 0.25s var(--ease);
   }
-  .nav a.nav__cv svg { width: 0.9rem; height: 0.9rem; }
-  .nav a.nav__cv:hover { box-shadow: 0 0 20px -4px rgb(96 135 255 / 0.65); text-decoration: none; }
+  .nav__cv svg { width: 0.9rem; height: 0.9rem; }
+  .nav__cv:hover { box-shadow: 0 0 20px -4px rgb(96 135 255 / 0.65); text-decoration: none; }
+
+  .wa-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; transition: border-color 0.2s, color 0.2s, box-shadow 0.25s var(--ease); }
+  .wa-btn svg { width: 1.25rem; height: 1.25rem; }
+  .wa-btn:hover, .wa-btn:focus-visible { border-color: var(--accent-text); color: var(--accent-text); box-shadow: 0 0 18px -4px rgb(96 135 255 / 0.6); }
+
+  .motion-toggle { min-height: 2.25rem; padding: 0.35rem 0.9rem; border-radius: 99px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .motion-toggle[hidden] { display: none; }
+  .motion-toggle:hover { border-color: var(--accent-text); color: var(--accent-text); }
 
   main:focus { outline: none; }
-
-  .site-footer { border-top: 2px solid var(--line-strong); padding-block: 2rem 2.5rem; }
-  .site-footer__inner { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
+  .site-footer { border-top: 1px solid var(--line); padding-block: 2rem 2.5rem; }
+  .site-footer__inner { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; align-items: center; }
+  .site-footer__inner > :last-child { margin-left: auto; text-align: right; }
 </style>
